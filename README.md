@@ -7,6 +7,9 @@ to its source, with a quote and the date it was checked.
 
 **Live site:** https://hashvich.lirare.cc
 
+**For AI assistants:** [llms.txt](https://hashvich.lirare.cc/llms.txt) indexes
+the calculators, and the sourced data is published as JSON under `/data/`.
+
 ## Main sources
 
 - [ARLIS](https://www.arlis.am/): the official legal database of Armenia (Tax Code and other laws)
