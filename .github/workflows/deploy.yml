@@ -2,8 +2,8 @@
 # then run a mobile Lighthouse audit against the published pages.
 #
 # Also rebuilds twice a day, so the pages carry the latest Central Bank of
-# Armenia exchange rates: the CBA API cannot be called from a visitor's
-# browser, so the rates are fetched here, before the build. 05:00 and 13:00
+# Armenia exchange rates and banks' own buy/sell rates: neither can be read
+# from a visitor's browser, so they are fetched here, before the build. 05:00 and 13:00
 # UTC are 09:00 and 17:00 in Yerevan; the CBA publishes once per business day.
 #
 # The site address comes from the repository's Pages settings: the
@@ -44,6 +44,10 @@ jobs:
       # Fails the run if the CBA cannot be reached: the site then keeps the
       # rates of its last good deploy.
       - run: node scripts/fetch-cba-rates.mjs
+      # Banks' own buy/sell rates, measured against the CBA rate just saved.
+      # One unreadable bank falls back to its snapshot; it fails only if no
+      # bank at all can be read.
+      - run: node scripts/fetch-bank-rates.mjs
       - run: npm test
       - run: npm run check
 

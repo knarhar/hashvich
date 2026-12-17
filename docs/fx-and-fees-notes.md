@@ -95,11 +95,33 @@ hours. Cash rates for RUB are much wider: up to about 12% at Ardshinbank.
 | Value | Likely to change |
 |---|---|
 | CBA official rate | every business day |
-| Bank buy/sell rates and margins | several times a day: the file holds one snapshot, never use it as a rate |
+| Bank buy/sell rates and margins | several times a day: refreshed twice a day into `src/data/bank-rates-latest.json` (see below); this file keeps the 2026-10-26 snapshot as the fallback |
 | Bank transfer fees | a few times a year (ACBA's tariff is at edition 139, Ameriabank's at 52); re-check monthly |
 | Transfer-service fees and rates | on every quote: they depend on amount, route, payment method and promotions |
 | Bank ranking | quarterly |
 | CBA API and policy | rarely |
+
+## 4a. Live bank rates (from 2026-12-17)
+
+`scripts/fetch-bank-rates.mjs` runs in the deploy workflow right after the CBA
+fetch, twice a day, and writes `src/data/bank-rates-latest.json`: each bank's
+cash and non-cash buy/sell for USD, EUR and RUB, with the margin against that
+day's CBA rate. Where each bank's numbers come from:
+
+| Bank | Read from | How |
+|---|---|---|
+| Ardshinbank | `ardshinbank.am/api/currency` | JSON the home page itself loads; robots.txt disallows only /admin/, /auth, /archive/ |
+| Ameriabank | `ameriabank.am/` | rates table in the HTML (needs the cookie it sets on a redirect) |
+| AMIO Bank | `amiobank.am/` | JSON embedded in the page (`isCash` true/false) |
+| Evocabank | `evoca.am/hy` | HTML tabs "Կանխիկ" and "Անկանխիկ"; robots.txt allows all |
+| Armeconombank | `aeb.am/hy` | `<input id="rates">` JSON (`buyNC`/`sellNC` = non-cash) |
+| IDBank | `idbank.am/rates/?RATE_TYPE=CASH` and `NO_CASH` | HTML; the server omits its intermediate certificate, so the script downloads it from the address the certificate names and verifies the chain |
+
+Never read automatically: **ACBA** (robots.txt disallows /api/), **Inecobank**
+and **Converse Bank** (Cloudflare bot check). ACBA and Converse stay on the
+2026-10-26 snapshot, and the transfers page names them with that date. A bank
+that fails on a given run falls back to its snapshot the same way; if every
+bank fails, the deploy stops and the site keeps its last good build.
 
 ## 5. Not settled (⚠)
 

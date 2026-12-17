@@ -74,7 +74,7 @@
         },
         {
           "heading": "How fresh the data is",
-          "text": "The site updates the central bank rate automatically every business day. Bank fees and exchange rates were recorded on {snapshotDate}, and that date is shown on the comparison page."
+          "text": "The site updates the central bank rate automatically every business day and bank exchange rates twice a day. Bank fees were recorded on {snapshotDate}, and that date is shown on the comparison page."
         }
       ]
     },
@@ -523,11 +523,11 @@
           },
           {
             "q": "Why does my bank give a different rate?",
-            "a": "The central bank rate is the market average. Banks buy currency below it and sell above it, and the gap is their margin. On {snapshotDate}, {bankCount} large banks bought non-cash dollars {usdBuyRange} below the central bank rate. For the full cost of a transfer including the bank's fee, use the transfer fees calculator."
+            "a": "The central bank rate is the market average. Banks buy currency below it and sell above it, and the gap is their margin. On {bankRatesDate}, {bankCount} large banks bought non-cash dollars {usdBuyRange} below the central bank rate. For the full cost of a transfer including the bank's fee, use the transfer fees calculator."
           },
           {
             "q": "Why are cash rubles exchanged at a worse rate?",
-            "a": "Banks pay much less for cash rubles than for rubles on an account. On {snapshotDate}, {bankCount} large banks bought cash rubles {rubCashBuyRange} below the central bank rate, against {rubCashlessBuyRange} for non-cash rubles. Bank rates move several times a day."
+            "a": "Banks pay much less for cash rubles than for rubles on an account. On {bankRatesDate}, {bankCount} large banks bought cash rubles {rubCashBuyRange} below the central bank rate, against {rubCashlessBuyRange} for non-cash rubles. Bank rates move several times a day."
           },
           {
             "q": "How often is the rate updated?",
@@ -566,7 +566,7 @@
         "text": "This is a conversion at the official rate, not an exchange offer. A bank or exchange office will use its own rate.",
         "caveats": [
           "The rate is the central bank's of {rateDate}; it publishes a new one every business day.",
-          "Bank rates in the answers above are from {snapshotDate}; they move several times a day.",
+          "Bank rates in the answers above are from {bankRatesDate}; they move several times a day.",
           "Amounts are rounded to the cent."
         ]
       }
@@ -586,7 +586,7 @@
           "receive": "Receiving money in Armenia"
         },
         "currencyLabel": "Transfer currency",
-        "currencyHint": "Central Bank of Armenia rate of {rateDate}: $1 = {usdRate}, €1 = {eurRate}, ₽1 = {rubRate}.",
+        "currencyHint": "Central Bank of Armenia rate of {cbaDate}: $1 = {usdRate}, €1 = {eurRate}, ₽1 = {rubRate}.",
         "amountLabel": "Amount",
         "amountHint": "In the transfer currency.",
         "resultHeading": "Result",
@@ -613,7 +613,7 @@
           "Exchange margin: when you send, the bank sells you the currency above the central bank rate; when you receive, it buys it below. That gap is a hidden fee. For dollars received it is {usdBuyRange} depending on the bank, for rubles {rubBuyRange}.",
           "Cost of the transfer = fee + amount at the central bank rate × the margin. Banks are listed from cheapest to most expensive."
         ],
-        "note": "Bank rates were captured once, on {rateDate}, and move several times a day. Fee tariffs change a few times a year. No bank publishes the charges of intermediary banks, so they are not included."
+        "note": "The site refreshes bank rates twice a day, most recently on {rateDate}. Rates for {snapshotBanks} cannot be read automatically, so they are a snapshot from {snapshotDate}. Fee tariffs change a few times a year. No bank publishes the charges of intermediary banks, so they are not included."
       },
       "examples": {
         "heading": "Worked examples",
@@ -647,7 +647,7 @@
           },
           {
             "q": "How do I send money to Armenia from the US or Europe?",
-            "a": "Wise pays out in drams to an Armenian bank account. On {rateDate}, sending {wiseAmount} from the US cost {wiseFee} in fees, and Wise's rate was slightly better than the central bank's. Wise prices change constantly, so treat this as an example, not a tariff. Western Union does not offer online transfers to Armenia."
+            "a": "Wise pays out in drams to an Armenian bank account. On {snapshotDate}, sending {wiseAmount} from the US cost {wiseFee} in fees, and Wise's rate was slightly better than the central bank's. Wise prices change constantly, so treat this as an example, not a tariff. Western Union does not offer online transfers to Armenia."
           },
           {
             "q": "Why is Inecobank not in the comparison?",
@@ -655,7 +655,7 @@
           },
           {
             "q": "How often is this data updated?",
-            "a": "Bank rates move several times a day, so the calculator holds a snapshot from {rateDate}. Fee tariffs change a few times a year. Check the rate in your bank's app before you transfer."
+            "a": "The site refreshes bank rates twice a day, most recently on {rateDate}; for {snapshotBanks} it uses a snapshot from {snapshotDate}. Fee tariffs change a few times a year. Rates also move during the day, so check the rate in your bank's app before you transfer."
           }
         ]
       },
@@ -674,7 +674,7 @@
         "heading": "Important",
         "text": "This is a reference comparison, not financial advice. Check the rate and the fee with your bank before you transfer.",
         "caveats": [
-          "Bank rates are a snapshot from {rateDate}; they move several times a day.",
+          "Bank rates are from {rateDate} ({snapshotBanks}: {snapshotDate}); they move during the day.",
           "Banks split intermediary charges differently: some have the sender pay them, others take them out of the amount. The calculator uses each bank's main online tariff; intermediary charges are not included.",
           "Tariffs are for residents sending from their own account. Fees are higher for non-residents and for transfers without an account.",
           "Where a bank publishes no fee for crediting an incoming transfer, the calculator counts only the exchange margin."
@@ -766,7 +766,7 @@
     },
     "privacy": {
       "title": "Hashvich Privacy Policy",
-      "description": "Hashvich collects no personal data: no sign-up, cookies, ads or analytics. What the GitHub Pages host records.",
+      "description": "Hashvich collects no personal data: {analyticsSummary} What the GitHub Pages host records.",
       "breadcrumb": "Privacy",
       "summary": "What data the site collects and where it is kept.",
       "h1": "Privacy",
@@ -778,7 +778,7 @@
         },
         {
           "heading": "Cookies, ads and analytics",
-          "text": "The site sets no cookies, shows no ads and uses no visit counters or analytics services. Fonts and every other file load from the site itself, so the pages make no requests to third-party services."
+          "text": "{analyticsText}"
         },
         {
           "heading": "Hosting",
@@ -794,9 +794,19 @@
         },
         {
           "heading": "Changes",
-          "text": "If any of this changes, for example if analytics is added, we will update this page. This version applies from {effectiveDate}."
+          "text": "If any of this changes, we will update this page. This version applies from {effectiveDate}."
         }
       ],
+      "analytics": {
+        "off": {
+          "summary": "no sign-up, cookies, ads or analytics.",
+          "text": "The site sets no cookies, shows no ads and uses no visit counters or analytics services. Fonts and every other file load from the site itself, so the pages make no requests to third-party services."
+        },
+        "on": {
+          "summary": "no sign-up, cookies or ads; visits are counted without personal data.",
+          "text": "The site sets no cookies and shows no ads. To learn which pages people need, we count visits with GoatCounter. It receives the address of the page you open, the site you came from, your browser, screen size and country. According to GoatCounter, it sets no cookies, keeps only aggregate counts and never writes IP addresses or browser details to disk. What you enter into the calculators never reaches GoatCounter."
+        }
+      },
       "docsHeading": "Documents"
     },
     "notFound": {

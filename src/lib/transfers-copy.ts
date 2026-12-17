@@ -10,8 +10,9 @@ import data from "../data/fx-and-fees.json" with { type: "json" };
 import type { Locale } from "../i18n/config.ts";
 import { t, type Params } from "../i18n/utils.ts";
 import { formatAmd, formatAmount, formatDate, formatNumber, formatPercent, intlLocale } from "./format.ts";
-import type { BankCost, TransferInput } from "./transfers-core.ts";
-import { TRANSFERS_PARAMS, RATES_DATE, compareBanks } from "./transfers.ts";
+import { compareBanks, type BankCost, type TransferInput, type TransfersParams } from "./transfers-core.ts";
+import { CBA_SNAPSHOT } from "./cba-rates.ts";
+import { CBA_DATE, RATES_DATE, SNAPSHOT_BANKS, TRANSFERS_PARAMS } from "./transfers.ts";
 
 export const EXAMPLE_TRANSFERS: TransferInput[] = [
   { direction: "send", currency: "USD", amount: 1_000 },
@@ -29,8 +30,11 @@ export function formatMoney(input: Pick<TransferInput, "amount" | "currency">, l
 const service = (id: string) => data.transfer_services.find((s) => s.id === id)!;
 const bankRow = (id: string, index: number) => data.banks.find((b) => b.id === id)!.fees[index]!;
 
-export function transfersCopyParams(locale: Locale): Params {
-  const P = TRANSFERS_PARAMS;
+/**
+ * `params` defaults to what the page shows; tests pass the fixed snapshot
+ * to check figures worked by hand.
+ */
+export function transfersCopyParams(locale: Locale, P: TransfersParams = TRANSFERS_PARAMS): Params {
   const amd = (v: number) => formatAmd(v, locale);
   const pct = (v: number) => formatPercent(v, locale);
   const bank = (id: string) => t(`pages.transfers.banks.${id}`, locale);
@@ -41,7 +45,9 @@ export function transfersCopyParams(locale: Locale): Params {
       costs.filter((c) => c.total === costs[0]!.total).map((c) => bank(c.id)),
     );
 
-  const [send, receive, rub] = EXAMPLE_TRANSFERS.map((e) => compareBanks(e));
+  const [send, receive, rub] = EXAMPLE_TRANSFERS.map((e) => compareBanks(P, e));
+  const list = (ids: string[]) =>
+    new Intl.ListFormat(intlLocale(locale), { type: "conjunction" }).format(ids.map(bank));
   const usdBuy = P.banks.map((b) => b.margin.USD.buy);
   const rubBuy = P.banks.map((b) => b.margin.RUB.buy);
 
@@ -57,6 +63,10 @@ export function transfersCopyParams(locale: Locale): Params {
   return {
     year: Number(RATES_DATE.slice(0, 4)),
     rateDate: formatDate(RATES_DATE, locale),
+    cbaDate: formatDate(CBA_DATE, locale),
+    // Banks still on the one-off capture, and that capture's day.
+    snapshotBanks: list(SNAPSHOT_BANKS),
+    snapshotDate: formatDate(CBA_SNAPSHOT.date, locale),
     usdRate: `${formatNumber(P.cba.USD, locale, 4)} ֏`,
     eurRate: `${formatNumber(P.cba.EUR, locale, 4)} ֏`,
     rubRate: `${formatNumber(P.cba.RUB, locale, 4)} ֏`,

@@ -12,6 +12,7 @@ import { BASE_PATH } from "../i18n/routes.ts";
 import Seo from "../components/Seo.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import Analytics from "../components/Analytics.astro";
 import "../styles/global.css";
 
 interface Props {
@@ -64,5 +65,6 @@ const preloadFont =
     <script>
       import "../scripts/enhance.ts";
     </script>
+    <Analytics />
   </body>
 </html>

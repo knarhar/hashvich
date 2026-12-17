@@ -9,7 +9,7 @@ import type { Locale } from "../../i18n/config.ts";
 import { calculatorRoutes, pathFor } from "../../i18n/routes.ts";
 import { useTranslations } from "../../i18n/utils.ts";
 import { formatDate } from "../../lib/format.ts";
-import { CALCULATOR_DATA, SITE, officialSites, privacyCopyParams } from "../../lib/site-copy.ts";
+import { ANALYTICS_ON, CALCULATOR_DATA, SITE, officialSites, privacyCopyParams } from "../../lib/site-copy.ts";
 import Button from "../ui/Button.astro";
 import Card from "../ui/Card.astro";
 import LinkList, { type LinkItem } from "../LinkList.astro";
@@ -103,6 +103,15 @@ const copy = pageKey === "privacy" ? privacyCopyParams(locale) : {};
           items={[
             { label: SITE.privacy.host_policy.source_name, href: SITE.privacy.host_policy.source_url, external: true },
             { label: SITE.privacy.hosting.source_name, href: SITE.privacy.hosting.source_url, note: SITE.privacy.hosting.evidence, noteLang: "en", external: true },
+            ...(ANALYTICS_ON
+              ? [SITE.analytics.no_cookies, SITE.analytics.ip_not_stored].map((s) => ({
+                  label: s.source_name,
+                  href: s.source_url,
+                  note: s.evidence,
+                  noteLang: "en",
+                  external: true,
+                }))
+              : []),
             page("contacts"),
           ]}
         />
