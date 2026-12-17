@@ -1,0 +1,349 @@
+---
+/**
+ * "Download PDF" for a calculator: a button and a print-only report form.
+ *
+ * No PDF library and no server. The form is ordinary HTML, filled at print
+ * time from what the visitor sees: each field's label and current value, and
+ * a copy of the result panel. Then the browser's own print dialog saves it
+ * as PDF, with the site's self-hosted fonts, so Armenian and Cyrillic render
+ * exactly as on screen.
+ *
+ * The form is generic: it reads any calculator built from the shared parts
+ * in src/components/calc. A page only supplies its notes (e.g. the rate the
+ * result used), its sources and its disclaimer.
+ *
+ * Without JavaScript the button stays hidden and printing the page prints
+ * the page as it is.
+ */
+import type { Locale } from "../../i18n/config.ts";
+import { t } from "../../i18n/utils.ts";
+import { formatDate } from "../../lib/format.ts";
+import Button from "../ui/Button.astro";
+
+interface Props {
+  locale: Locale;
+  /** The calculator's H1, used as the form's title. */
+  title: string;
+  /** Absolute URL of the page, printed so the reader can recalculate. */
+  pageUrl: string;
+  /** Short lines under the result, e.g. the central bank rate used. */
+  notes?: string[];
+  sources: { name: string; url: string }[];
+  disclaimer: string;
+  caveats?: string[];
+}
+
+const { locale, title, pageUrl, notes = [], sources, disclaimer, caveats = [] } = Astro.props;
+
+const r = (key: string) => t(`common.report.${key}`, locale);
+const host = new URL(pageUrl).host;
+// Several sources can share one page (one law, several articles).
+const uniqueSources = [...new Map(sources.map((s) => [s.url, s])).values()];
+
+// The date is formatted in the browser, but Chrome ships without Armenian
+// locale data (Intl falls back to en-US for hy-AM). So the server, which has
+// full ICU, writes one sample date per month ("2 հունվարի, 2000 թ."), and
+// the script swaps in today's day and year.
+const monthPatterns = Array.from({ length: 12 }, (_, i) =>
+  formatDate(`2000-${String(i + 1).padStart(2, "0")}-02`, locale),
+);
+---
+
+<div class="report-actions" data-report-actions hidden>
+  <Button variant="primary" data-report-print>{r("download")}</Button>
+  <p class="report-hint">{r("hint")}</p>
+</div>
+
+<section
+  class="report"
+  data-print-report
+  data-yes={t("common.yes", locale)}
+  data-no={t("common.no", locale)}
+  data-months={JSON.stringify(monthPatterns)}
+  aria-hidden="true"
+>
+  <header class="report-head">
+    <span class="report-brand">{t("site.name", locale)}</span>
+    <span class="report-host">{host}</span>
+  </header>
+
+  {/* Not headings: the form sits in the page's HTML, which keeps one H1. */}
+  <p class="report-title">{title}</p>
+  <p class="report-meta">{r("madeOn")} <span data-report-date></span></p>
+
+  <p class="report-section">{r("inputs")}</p>
+  <table class="report-inputs">
+    <tbody data-report-inputs></tbody>
+  </table>
+
+  <p class="report-section">{r("result")}</p>
+  <div class="report-result" data-report-result></div>
+  {notes.map((note) => <p class="report-note">{note}</p>)}
+
+  <p class="report-section">{r("sources")}</p>
+  <ol class="report-sources">
+    {
+      uniqueSources.map((source) => (
+        <li>
+          {source.name}
+          <span class="report-url">{source.url}</span>
+        </li>
+      ))
+    }
+  </ol>
+
+  <footer class="report-foot">
+    <p><strong>{r("important")}.</strong> {disclaimer}</p>
+    {caveats.length > 0 && (
+      <ul>
+        {caveats.map((item) => <li>{item}</li>)}
+      </ul>
+    )}
+    <p class="report-link">{r("page")}: {pageUrl}</p>
+  </footer>
+</section>
+
+<script>
+  /** Copies the calculator's current state into the report form. */
+  function fill(report: HTMLElement): void {
+    const calc = document.querySelector<HTMLElement>("[data-calculator]");
+    if (!calc) return;
+
+    const date = report.querySelector("[data-report-date]")!;
+    const now = new Date();
+    const pattern = (JSON.parse(report.dataset.months!) as string[])[now.getMonth()]!;
+    date.textContent = pattern
+      .replace(/(^|\D)2(?!\d)/, `$1${now.getDate()}`)
+      .replace("2000", String(now.getFullYear()));
+
+    // One row per visible field: its label and the value as the visitor sees it.
+    const rows = report.querySelector("[data-report-inputs]")!;
+    rows.replaceChildren();
+    for (const field of calc.querySelectorAll<HTMLElement>(".inputs .field")) {
+      const control = field.querySelector<HTMLInputElement | HTMLSelectElement>("select, input");
+      if (!control || control.disabled || field.closest("[hidden]")) continue;
+
+      let value: string;
+      if (control instanceof HTMLSelectElement) {
+        value = control.selectedOptions[0]?.text ?? "";
+      } else if (control.type === "checkbox") {
+        value = control.checked ? report.dataset.yes! : report.dataset.no!;
+      } else {
+        const sign = field.querySelector("[data-sign]")?.textContent ?? "";
+        value = sign ? `${control.value} ${sign}` : control.value;
+      }
+      const label = field.querySelector("label")?.textContent?.trim() ?? "";
+
+      const tr = document.createElement("tr");
+      const th = document.createElement("th");
+      const td = document.createElement("td");
+      th.scope = "row";
+      th.textContent = label;
+      td.textContent = value;
+      tr.append(th, td);
+      rows.append(tr);
+    }
+
+    // The result panel as it stands, minus its live-region and script hooks.
+    const result = calc.querySelector(".result");
+    const target = report.querySelector("[data-report-result]")!;
+    target.replaceChildren();
+    if (result) {
+      const copy = result.cloneNode(true) as HTMLElement;
+      copy.removeAttribute("role");
+      copy.removeAttribute("aria-live");
+      copy.removeAttribute("aria-label");
+      copy.querySelectorAll("[hidden]").forEach((el) => el.remove());
+      target.append(copy);
+    }
+  }
+
+  const report = document.querySelector<HTMLElement>("[data-print-report]");
+  const actions = document.querySelector<HTMLElement>("[data-report-actions]");
+  if (report && actions) {
+    // A direct child of <body>, so the print styles can hide everything else.
+    document.body.append(report);
+    actions.hidden = false;
+    actions.querySelector("[data-report-print]")!.addEventListener("click", () => {
+      fill(report);
+      window.print();
+    });
+    // Ctrl+P / the browser menu print the same form.
+    window.addEventListener("beforeprint", () => fill(report));
+  }
+</script>
+
+<style>
+  .report-actions {
+    margin-top: var(--spacing-24);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-12) var(--spacing-16);
+  }
+
+  .report-actions[hidden] {
+    display: none;
+  }
+
+  .report-hint {
+    font-size: var(--text-body-sm);
+    color: var(--color-graphite);
+  }
+
+  /* The form exists only on paper. */
+  .report {
+    display: none;
+  }
+
+  @media print {
+    /*
+      "1 / 2" at the foot of every sheet, so a loose page shows there are
+      others. A CSS page margin box: a browser that does not support them
+      leaves the corner empty, and the form reads the same without it.
+      Custom properties do not reach the page margin, so the size and colour
+      repeat --text-caption and --color-graphite as literals.
+    */
+    @page {
+      size: A4;
+      margin: 16mm 14mm;
+
+      @bottom-right {
+        content: counter(page) " / " counter(pages);
+        font-family: "Noto Sans", sans-serif;
+        font-size: 12px;
+        color: #6e6e64;
+      }
+    }
+
+    /* Only once the script has moved the form under <body>. */
+    :global(body:has(> [data-print-report]) > :not([data-print-report])) {
+      display: none !important;
+    }
+
+    .report {
+      display: block;
+      color: var(--color-off-black-ink);
+      font-size: var(--text-body-sm);
+      line-height: var(--text-body--line-height);
+    }
+
+    .report-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: var(--spacing-8);
+      border-bottom: 2px solid var(--color-off-black-ink);
+    }
+
+    .report-brand {
+      font-size: var(--text-body);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .report-host,
+    .report-meta,
+    .report-url,
+    .report-link {
+      color: var(--color-graphite);
+      font-size: var(--text-caption);
+    }
+
+    .report-title {
+      margin-top: var(--spacing-20);
+      font-weight: var(--font-weight-medium);
+      font-size: var(--text-subheading);
+      line-height: var(--text-subheading--line-height);
+    }
+
+    .report-meta {
+      margin-top: var(--spacing-4);
+    }
+
+    .report-section {
+      margin-top: var(--spacing-24);
+      padding-bottom: var(--spacing-4);
+      font-size: var(--text-caption);
+      font-weight: var(--font-weight-medium);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border-bottom: 1px solid var(--color-ash);
+      break-after: avoid;
+    }
+
+    .report-inputs {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .report-inputs :global(th),
+    .report-inputs :global(td) {
+      padding: var(--spacing-4) 0;
+      border-bottom: 1px solid var(--color-ash);
+      text-align: left;
+      vertical-align: top;
+      font-weight: var(--font-weight-regular);
+    }
+
+    .report-inputs :global(th) {
+      width: 55%;
+      padding-right: var(--spacing-16);
+      color: var(--color-graphite);
+    }
+
+    /* The copied result panel, flattened for paper: no lime fill. */
+    .report-result :global(.result) {
+      padding: 0;
+      background: none;
+      break-inside: avoid;
+    }
+
+    .report-result :global(.headline) {
+      font-size: var(--text-heading);
+      line-height: var(--text-heading--line-height);
+    }
+
+    .report-result :global(.row) {
+      padding-block: var(--spacing-4);
+      border-top-color: var(--color-ash);
+    }
+
+    .report-note {
+      margin-top: var(--spacing-8);
+      font-size: var(--text-caption);
+      color: var(--color-graphite);
+    }
+
+    .report-sources {
+      margin: var(--spacing-8) 0 0;
+      padding-left: var(--spacing-20);
+      display: grid;
+      gap: var(--spacing-4);
+    }
+
+    .report-url {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .report-foot {
+      margin-top: var(--spacing-24);
+      padding-top: var(--spacing-8);
+      border-top: 1px solid var(--color-ash);
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+      break-inside: avoid;
+    }
+
+    .report-foot ul {
+      margin: var(--spacing-4) 0 0;
+      padding-left: var(--spacing-16);
+      list-style: disc;
+    }
+
+    .report-link {
+      margin-top: var(--spacing-8);
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

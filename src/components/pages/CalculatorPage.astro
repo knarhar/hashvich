@@ -21,6 +21,7 @@ import CalculatorCards from "../CalculatorCards.astro";
 import JsonLd from "../JsonLd.astro";
 import Card from "../ui/Card.astro";
 import Tag from "../ui/Tag.astro";
+import PrintReport from "../calc/PrintReport.astro";
 
 interface WorkedExample {
   /** Heading of the example card, e.g. "Salary 300 000 ֏". */
@@ -51,9 +52,14 @@ interface Props {
   sources: PageSource[];
   /** ISO date the data was last checked. */
   lastVerified: string;
+  /**
+   * Offer "Download PDF" (a print-only report form). Its notes come from
+   * `pages.<ns>.report.notes` in the translation files.
+   */
+  printable?: boolean;
 }
 
-const { locale, pageKey, ns, copy, examples, lineLabels, sources, lastVerified } =
+const { locale, pageKey, ns, copy, examples, lineLabels, sources, lastVerified, printable = false } =
   Astro.props;
 
 const tt = useTranslations(locale);
@@ -134,6 +140,20 @@ const breadcrumbSchema = {
     </header>
 
     <slot />
+
+    {
+      printable && (
+        <PrintReport
+          locale={locale}
+          title={p("h1")}
+          pageUrl={pageUrl}
+          notes={tList(`pages.${ns}.report.notes`, locale, copy)}
+          sources={sources}
+          disclaimer={p("disclaimer.text")}
+          caveats={caveats}
+        />
+      )
+    }
 
     <section class="reveal" aria-labelledby="how">
       <h2 id="how">{p("howItWorks.heading")}</h2>
