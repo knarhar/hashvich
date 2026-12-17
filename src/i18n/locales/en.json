@@ -324,6 +324,11 @@
           "The {rateIt} rate applies only to activities on the government's high-technology list; we have not checked the list itself.",
           "With several activities, turnover tax is calculated for each one separately. The calculator handles one."
         ]
+      },
+      "report": {
+        "notes": [
+          "Rates, thresholds and payments follow the {year} rules."
+        ]
       }
     },
     "car-customs": {
@@ -471,6 +476,11 @@
           "The central bank rate is that of {rateDate}, updated every business day. Customs applies the rate on the day the declaration is filed, so the result can differ slightly.",
           "For an individual, the EAEU Customs Code leaves shipping and insurance out of the customs value, while Armenian customs guidance includes them up to the border. This affects cars up to 3 years old and the environmental tax.",
           "The calculator does not cover special-purpose off-road vehicles, motorhomes, special vehicles or customs' reference values."
+        ]
+      },
+      "report": {
+        "notes": [
+          "Central Bank of Armenia rate on {rateDate}: 1 € = {eurRate}, 1 $ = {usdRate}, 1 ₽ = {rubRate}."
         ]
       }
     },
@@ -679,6 +689,11 @@
           "Tariffs are for residents sending from their own account. Fees are higher for non-residents and for transfers without an account.",
           "Where a bank publishes no fee for crediting an incoming transfer, the calculator counts only the exchange margin."
         ]
+      },
+      "report": {
+        "notes": [
+          "Central Bank of Armenia rate on {cbaDate}: 1 $ = {usdRate}, 1 € = {eurRate}, 1 ₽ = {rubRate}."
+        ]
       }
     },
     "about": {
@@ -845,7 +860,17 @@
     "no": "No",
     "breadcrumbAria": "Breadcrumb",
     "calculatorsHeading": "Calculators in this section",
-    "moreHeading": "See also"
+    "moreHeading": "See also",
+    "report": {
+      "download": "Download PDF",
+      "hint": "The print dialog opens: choose “Save as PDF”.",
+      "madeOn": "Calculated on",
+      "inputs": "Your inputs",
+      "result": "Result",
+      "sources": "Sources",
+      "important": "Important",
+      "page": "Recalculate online"
+    }
   },
   "footer": {
     "disclaimer": "Advisory calculations, not tax advice. Check values against the primary sources.",

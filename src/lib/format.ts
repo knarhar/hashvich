@@ -21,22 +21,55 @@ export function intlLocale(locale: Locale): string {
 }
 
 /**
+ * How each locale writes a number, as full ICU data has it (Node, which
+ * renders the pages). `minGrouping` is CLDR's minimum grouping digits:
+ * Armenian leaves four-digit numbers ungrouped ("2000", "12 345").
+ *
+ * Written out rather than read from Intl because browsers do not all carry
+ * the same locale data: Chrome ships without Armenian, so Intl in Chrome
+ * formats hy-AM as en-US ("9,792,255" instead of "9 792 255"). Every
+ * locale's digits come from en-US Intl, which every browser has, and the
+ * separators from here, so server and browser output match.
+ * tests/format.test.ts checks this table against Node's Intl.
+ */
+const NUMBER_STYLE: Record<Locale, { group: string; decimal: string; minGrouping: number }> = {
+  ru: { group: "\u00a0", decimal: ",", minGrouping: 1 },
+  hy: { group: "\u00a0", decimal: ",", minGrouping: 2 },
+  en: { group: ",", decimal: ".", minGrouping: 1 },
+};
+
+/** Intl.NumberFormat for the locale, the same in every browser. */
+export function formatDecimal(
+  value: number,
+  locale: Locale,
+  options: Intl.NumberFormatOptions = {},
+): string {
+  const style = NUMBER_STYLE[locale];
+  const parts = new Intl.NumberFormat("en-US", options).formatToParts(value);
+  const intDigits = parts
+    .filter((part) => part.type === "integer")
+    .reduce((n, part) => n + part.value.length, 0);
+  const group = intDigits >= 3 + style.minGrouping ? style.group : "";
+  return parts
+    .map((part) =>
+      part.type === "group" ? group : part.type === "decimal" ? style.decimal : part.value,
+    )
+    .join("");
+}
+
+/**
  * A plain grouped integer, e.g. 1125000 -> "1 125 000" (ru/hy) or
  * "1,125,000" (en). Fractions are rounded away: Armenian payroll amounts in
  * this calculator are whole drams, and a stray ".0000001" from floating point
  * should never reach a reader.
  */
 export function formatAmount(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(INTL_LOCALE[locale], {
-    maximumFractionDigits: 0,
-  }).format(Math.round(value));
+  return formatDecimal(Math.round(value), locale, { maximumFractionDigits: 0 });
 }
 
 /** A number with up to `fractionDigits` decimals, e.g. 404.11 -> "404,11". */
 export function formatNumber(value: number, locale: Locale, fractionDigits: number): string {
-  return new Intl.NumberFormat(INTL_LOCALE[locale], {
-    maximumFractionDigits: fractionDigits,
-  }).format(value);
+  return formatDecimal(value, locale, { maximumFractionDigits: fractionDigits });
 }
 
 /**
@@ -52,9 +85,7 @@ export function formatAmd(value: number, locale: Locale): string {
 
 /** A percentage written the way the locale writes it, e.g. "20%" or "4,5%". */
 export function formatPercent(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(INTL_LOCALE[locale], {
-    maximumFractionDigits: 2,
-  }).format(value) + "%";
+  return formatDecimal(value, locale, { maximumFractionDigits: 2 }) + "%";
 }
 
 /** An ISO date rendered long, e.g. "26 октября 2026 г.". */

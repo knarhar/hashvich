@@ -235,3 +235,16 @@ DESIGN.md gives 12-14px sizes for breadcrumbs, the language switcher, the menu
 button and footer links, but no hit-area size. The project's floor is 44px, so
 those links are `inline-flex` with `min-height: 44px` (the switcher also
 `min-width: 44px`). The text size is unchanged; only the clickable box grows.
+
+## 17. Printed report ("Download PDF")
+
+DESIGN.md has no print or document styles. `src/components/calc/PrintReport.astro`
+adds a print-only form for calculators that set `printable`: A4, ink on white,
+no lime fill (printers drop backgrounds and lime is reserved for screen
+surfaces and actions). Sizes, weights and colours are existing tokens:
+caption-size uppercase 0.1em section labels (the eyebrow style), Ash rules,
+Graphite for secondary text, the heading size for the result figure. The
+button is the standard primary pill, placed under the calculator. The PDF
+itself is made by the browser's print dialog ("Save as PDF"), so no PDF
+library or server is involved. Each sheet carries "1 / 2" in its bottom-right
+margin (caption size, Graphite), so a loose page shows there are others.

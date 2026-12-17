@@ -9,7 +9,7 @@
 
 import type { Locale } from "../i18n/config.ts";
 import type { RenderedBreakdown } from "./breakdown.ts";
-import { intlLocale } from "./format.ts";
+import { formatDecimal } from "./format.ts";
 import { AMD, type Conversion } from "./currency-core.ts";
 
 /** Signs for the currencies people here mostly convert; others show their code. */
@@ -33,10 +33,10 @@ export function currencySign(iso: string): string {
 export function formatMoney(value: number, iso: string, locale: Locale): string {
   const cents = Math.round(value * 100);
   const digits = cents % 100 === 0 ? 0 : 2;
-  const number = new Intl.NumberFormat(intlLocale(locale), {
+  const number = formatDecimal(cents / 100, locale, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
-  }).format(cents / 100);
+  });
   return `${number}\u00a0${currencySign(iso)}`;
 }
 
@@ -47,7 +47,7 @@ export function formatMoney(value: number, iso: string, locale: Locale): string 
 export function formatRate(value: number, locale: Locale): string {
   const options: Intl.NumberFormatOptions =
     value >= 1 ? { maximumFractionDigits: 4 } : { maximumSignificantDigits: 4 };
-  return new Intl.NumberFormat(intlLocale(locale), options).format(value);
+  return formatDecimal(value, locale, options);
 }
 
 export interface ConversionLabels {
