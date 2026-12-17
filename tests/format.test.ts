@@ -13,6 +13,8 @@ import {
   formatAmd,
   formatAmount,
   formatDate,
+  formatDecimal,
+  formatNumber,
   formatPercent,
   intlLocale,
   parseAmount,
@@ -102,6 +104,49 @@ describe("intlLocale", () => {
   it("maps every site locale to a full BCP-47 tag", () => {
     for (const locale of LOCALES) {
       assert.match(intlLocale(locale), /^[a-z]{2}-[A-Z]{2}$/);
+    }
+  });
+});
+
+describe("formatDecimal", () => {
+  // Node carries full ICU data, so its Intl is the reference the pages are
+  // rendered with. formatDecimal must match it without needing that data.
+  const VALUES = [0, 7, 1234, 12345, 1_125_000, 9_792_255, 384.0123, 4.3064, 0.002771, -1234.5, 26.9];
+  const OPTIONS: Intl.NumberFormatOptions[] = [
+    {},
+    { maximumFractionDigits: 0 },
+    { maximumFractionDigits: 4 },
+    { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+    { maximumSignificantDigits: 4 },
+  ];
+
+  it("matches full ICU in every locale", () => {
+    for (const locale of LOCALES) {
+      for (const value of VALUES) {
+        for (const options of OPTIONS) {
+          const expected = new Intl.NumberFormat(intlLocale(locale), options).format(value);
+          assert.equal(formatDecimal(value, locale, options), expected, `${locale} ${value} ${JSON.stringify(options)}`);
+        }
+      }
+    }
+  });
+
+  it("does not depend on the browser having Armenian locale data", () => {
+    // Chrome has no hy data and treats hy-AM as en-US. Simulate that.
+    const Real = Intl.NumberFormat;
+    const Fallback = function (locales?: string | string[], options?: Intl.NumberFormatOptions) {
+      const tag = Array.isArray(locales) ? locales[0] : locales;
+      return new Real(tag === "hy-AM" ? "en-US" : tag, options);
+    } as unknown as typeof Intl.NumberFormat;
+    const before = formatAmount(9_792_255, "hy");
+    Intl.NumberFormat = Fallback;
+    try {
+      assert.equal(formatAmount(9_792_255, "hy"), before);
+      assert.equal(formatAmount(9_792_255, "hy"), "9\u00a0792\u00a0255");
+      assert.equal(formatAmount(2000, "hy"), "2000");
+      assert.equal(formatNumber(384.01, "hy", 2), "384,01");
+    } finally {
+      Intl.NumberFormat = Real;
     }
   });
 });

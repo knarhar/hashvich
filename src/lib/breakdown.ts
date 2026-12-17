@@ -10,7 +10,7 @@
  * shape when the page becomes interactive.
  */
 
-import { formatAmount, formatAmd, formatNumber, formatPercent, intlLocale } from "./format.ts";
+import { formatAmount, formatAmd, formatDecimal, formatNumber, formatPercent } from "./format.ts";
 import type { Locale } from "../i18n/config.ts";
 
 /**
@@ -173,9 +173,7 @@ export interface RenderedBreakdown {
 /** A 0-1 share as a percentage with one decimal: 0.269 reads as 26.9%. */
 export function formatShare(share: number, locale: Locale): string {
   return (
-    new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 1 }).format(
-      share * 100,
-    ) + "%"
+    formatDecimal(share * 100, locale, { maximumFractionDigits: 1 }) + "%"
   );
 }
 
