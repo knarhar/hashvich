@@ -25,20 +25,31 @@ import assert from "node:assert/strict";
 import { LOCALES } from "../src/i18n/config.ts";
 import { getDictionary, t, tEntries, tList } from "../src/i18n/utils.ts";
 import {
+  BANK_RATES,
   COMPARED_BANKS,
   FEE_ROWS,
+  LIVE_BANKS,
   MISSING_BANKS,
+  SNAPSHOT_BANKS,
+  SNAPSHOT_TRANSFERS_PARAMS,
   TRANSFERS_PARAMS,
-  compareBanks,
-  transfersBreakdown,
+  transfersBreakdown as boundBreakdown,
 } from "../src/lib/transfers.ts";
-import { feeAmd, transfersBreakdown as coreBreakdown } from "../src/lib/transfers-core.ts";
+import {
+  compareBanks as coreCompare,
+  feeAmd,
+  transfersBreakdown as coreBreakdown,
+  type TransferInput,
+} from "../src/lib/transfers-core.ts";
 import { EXAMPLE_TRANSFERS, transfersCopyParams } from "../src/lib/transfers-copy.ts";
 import { TRANSFER_SOURCES } from "../src/lib/transfers-sources.ts";
 import { renderBreakdown } from "../src/lib/breakdown.ts";
 
-const ranking = (input: Parameters<typeof compareBanks>[0]) =>
-  compareBanks(input).map((c) => [c.id, c.total]);
+// The worked figures are for the 2026-10-26 snapshot, which never changes;
+// the page itself uses rates refreshed on every deploy.
+const compareBanks = (input: TransferInput) => coreCompare(SNAPSHOT_TRANSFERS_PARAMS, input);
+const transfersBreakdown = (input: TransferInput) => coreBreakdown(SNAPSHOT_TRANSFERS_PARAMS, input);
+const ranking = (input: TransferInput) => compareBanks(input).map((c) => [c.id, c.total]);
 
 describe("the fee rows the comparison reads", () => {
   // The same rows as the table in docs/fx-and-fees-notes.md: online, from an
@@ -150,7 +161,7 @@ describe("worked comparisons", () => {
   it("the browser gets the same arithmetic as the server", () => {
     const shipped = JSON.parse(JSON.stringify(TRANSFERS_PARAMS));
     for (const input of EXAMPLE_TRANSFERS) {
-      assert.deepEqual(coreBreakdown(shipped, input), transfersBreakdown(input));
+      assert.deepEqual(coreBreakdown(shipped, input), boundBreakdown(input));
     }
     const bytes = Buffer.byteLength(JSON.stringify(TRANSFERS_PARAMS), "utf8");
     assert.ok(bytes < 4096, `params are ${bytes} bytes; expected under 4 KB`);
@@ -199,8 +210,40 @@ describe("page copy", () => {
   }
 
   it("the FAQ names every bank tied for cheapest", () => {
-    assert.equal(transfersCopyParams("en").ex1Bank, "Evocabank and Converse Bank");
-    assert.equal(transfersCopyParams("en").ex1Cost, "9,129 ֏");
+    const copy = transfersCopyParams("en", SNAPSHOT_TRANSFERS_PARAMS);
+    assert.equal(copy.ex1Bank, "Evocabank and Converse Bank");
+    assert.equal(copy.ex1Cost, "9,129 ֏");
+  });
+
+  it("names the banks still on the snapshot", () => {
+    const names = String(transfersCopyParams("en").snapshotBanks);
+    for (const id of SNAPSHOT_BANKS) assert.ok(names.includes(t(`pages.transfers.banks.${id}`, "en")), id);
+  });
+});
+
+describe("live and snapshot bank rates", () => {
+  it("ACBA and Converse Bank are never read automatically", () => {
+    assert.ok(SNAPSHOT_BANKS.includes("acba"));
+    assert.ok(SNAPSHOT_BANKS.includes("conversebank"));
+  });
+
+  it("every compared bank is either live or on the snapshot, with a date", () => {
+    assert.equal(LIVE_BANKS.length + SNAPSHOT_BANKS.length, COMPARED_BANKS.length);
+    for (const bank of COMPARED_BANKS) {
+      const rates = BANK_RATES[bank.id]!;
+      assert.match(rates.date, /^\d{4}-\d{2}-\d{2}$/);
+      for (const cur of ["USD", "EUR", "RUB"] as const) {
+        const m = rates.margin.cashless[cur]!;
+        // A margin over 15% means a parser read the wrong column.
+        assert.ok(Math.abs(m.buy) < 15 && Math.abs(m.sell) < 15, `${bank.id} ${cur}: ${m.buy} / ${m.sell}`);
+      }
+    }
+  });
+
+  it("the snapshot params keep the 2026-10-26 figures", () => {
+    assert.equal(SNAPSHOT_TRANSFERS_PARAMS.cba.USD, 360.88);
+    const acba = SNAPSHOT_TRANSFERS_PARAMS.banks.find((b) => b.id === "acba")!;
+    assert.deepEqual(acba.margin.USD, TRANSFERS_PARAMS.banks.find((b) => b.id === "acba")!.margin.USD);
   });
 });
 

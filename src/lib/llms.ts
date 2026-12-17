@@ -15,6 +15,7 @@ import salaryTax from "../data/salary-tax.json" with { type: "json" };
 import carCustoms from "../data/car-customs.json" with { type: "json" };
 import fxAndFees from "../data/fx-and-fees.json" with { type: "json" };
 import cbaLatest from "../data/cba-latest.json" with { type: "json" };
+import bankRatesLatest from "../data/bank-rates-latest.json" with { type: "json" };
 import { LOCALES, LOCALE_LABEL } from "../i18n/config.ts";
 import { BASE_PATH, pathFor, routesOfKind } from "../i18n/routes.ts";
 import { t } from "../i18n/utils.ts";
@@ -38,6 +39,11 @@ export const OPEN_DATA: OpenDataFile[] = [
     name: "cba-rates",
     about: `Official exchange rates from ${cbaLatest.source_name}, refreshed twice a day. \`rate\` is AMD per \`amount\` units.`,
     data: cbaLatest,
+  },
+  {
+    name: "bank-rates",
+    about: "Armenian banks' own cash and non-cash buy/sell rates for USD, EUR and RUB, read from each bank's public rates page twice a day, with the margin against the CBA rate. Banks not listed fall back to the snapshot in fx-and-fees.json.",
+    data: bankRatesLatest,
   },
 ];
 

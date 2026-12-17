@@ -9,10 +9,10 @@
 import type { Locale } from "../i18n/config.ts";
 import type { Params } from "../i18n/utils.ts";
 import { formatDate, formatPercent, intlLocale } from "./format.ts";
-import { CBA_LATEST, CBA_SNAPSHOT } from "./cba-rates.ts";
+import { CBA_LATEST } from "./cba-rates.ts";
 import { CURRENCY_CODES, CURRENCY_PARAMS, convert, currencyName, type ConvertInput } from "./currency.ts";
 import { currencySign, formatMoney, formatRate } from "./currency-view.ts";
-import { COMPARED_BANKS } from "./transfers.ts";
+import { BANK_RATES, LIVE_BANKS, RATES_DATE, SNAPSHOT_BANKS } from "./transfers.ts";
 
 /** What the calculator opens with: rubles for Russian readers, dollars otherwise. */
 export function defaultConversion(locale: Locale): ConvertInput {
@@ -32,13 +32,18 @@ export function conversionLabel(input: ConvertInput, locale: Locale): string {
   return `${formatMoney(input.amount, input.from, locale)} → ${currencySign(input.to)}`;
 }
 
+/**
+ * The banks the FAQ quotes: those with current rates, all on one date. Only
+ * if none could be read, every bank at its snapshot.
+ */
+const QUOTED_BANKS = LIVE_BANKS.length > 0 ? LIVE_BANKS : SNAPSHOT_BANKS;
+
 /** Banks' non-cash or cash buying margins against the CBA rate, in percent. */
-function buyMargins(currency: string, rateType: "cash" | "cashless"): number[] {
-  return COMPARED_BANKS.flatMap((bank) =>
-    bank.conversion.rates_observed
-      .filter((r) => r.currency === currency && r.rate_type === rateType && r.margin_buy_pct !== null)
-      .map((r) => r.margin_buy_pct as number),
-  );
+function buyMargins(currency: "USD" | "RUB", rateType: "cash" | "cashless"): number[] {
+  return QUOTED_BANKS.flatMap((id) => {
+    const m = BANK_RATES[id]!.margin[rateType][currency];
+    return m ? [m.buy] : [];
+  });
 }
 
 export function currencyCopyParams(locale: Locale): Params {
@@ -81,9 +86,8 @@ export function currencyCopyParams(locale: Locale): Params {
     ex3Result: example(ex3).result,
     usdInRub: `${formatRate(ex3!.out.rate, locale)}\u00a0₽`,
 
-    // Bank rates were captured once, on the day of the snapshot.
-    snapshotDate: formatDate(CBA_SNAPSHOT.date, locale),
-    bankCount: COMPARED_BANKS.length,
+    bankRatesDate: formatDate(RATES_DATE, locale),
+    bankCount: QUOTED_BANKS.length,
     usdBuyRange: range(buyMargins("USD", "cashless")),
     rubCashlessBuyRange: range(buyMargins("RUB", "cashless")),
     rubCashBuyRange: range(buyMargins("RUB", "cash")),

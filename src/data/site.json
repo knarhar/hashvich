@@ -17,5 +17,36 @@
       "source_url": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
       "last_verified": "2026-10-27"
     }
+  },
+  "analytics": {
+    "_readme": "Visit counter. Off while `goatcounter_code` is null: no script is added and the Privacy page says the site has no analytics. To turn it on, put the code you picked at goatcounter.com (the part before .goatcounter.com) here and set `enabled_from` to the day it goes live.",
+    "provider": "GoatCounter",
+    "goatcounter_code": "lirare",
+    "enabled_from": "2026-12-17",
+    "script_src": "https://gc.zgo.at/count.js",
+    "no_cookies": {
+      "source_name": "GoatCounter: home page, section “Features”",
+      "source_url": "https://www.goatcounter.com/",
+      "evidence": "Identify unique visits without cookies or persistently storing any personal data",
+      "last_verified": "2026-12-17"
+    },
+    "ip_not_stored": {
+      "source_name": "GoatCounter documentation: Sessions and visitors",
+      "source_url": "https://www.goatcounter.com/help/sessions",
+      "evidence": "The IP address and User-Agent are never stored to the database or disk",
+      "last_verified": "2026-12-17"
+    },
+    "aggregate_only": {
+      "source_name": "GoatCounter documentation: GDPR consent notices",
+      "source_url": "https://www.goatcounter.com/help/gdpr",
+      "evidence": "it stores “aggregate data” rather than every individual pageview",
+      "last_verified": "2026-12-17"
+    },
+    "price": {
+      "source_name": "GoatCounter: home page, section “Pricing”",
+      "source_url": "https://www.goatcounter.com/",
+      "evidence": "GoatCounter.com is currently offered for free for reasonable public usage.",
+      "last_verified": "2026-12-17"
+    }
   }
 }

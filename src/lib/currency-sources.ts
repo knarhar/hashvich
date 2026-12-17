@@ -5,9 +5,9 @@
  */
 
 import data from "../data/fx-and-fees.json" with { type: "json" };
-import { CBA_LATEST, CBA_LATEST_SOURCE, CBA_SNAPSHOT } from "./cba-rates.ts";
+import { CBA_LATEST, CBA_LATEST_SOURCE } from "./cba-rates.ts";
 import { sourceEntry, type SourceEntry } from "./sources.ts";
-import { COMPARED_BANKS } from "./transfers.ts";
+import { BANK_RATES, COMPARED_BANKS } from "./transfers.ts";
 
 export const CURRENCY_SOURCES: SourceEntry[] = [
   {
@@ -21,12 +21,13 @@ export const CURRENCY_SOURCES: SourceEntry[] = [
   sourceEntry("what", data.official_rate.what),
   sourceEntry("units", data.official_rate.quote_units),
   ...COMPARED_BANKS.map((bank) => {
+    const rates = BANK_RATES[bank.id]!;
     const row = bank.conversion.rates_observed.find((r) => r.currency === "RUB" && r.rate_type === "cash");
     return {
       labelKey: bank.id,
       sourceName: bank.name,
-      sourceUrl: row?.source_url ?? bank.conversion.source_url,
-      effectiveFrom: CBA_SNAPSHOT.date,
+      sourceUrl: rates.live ? rates.sourceUrl : (row?.source_url ?? bank.conversion.source_url),
+      effectiveFrom: rates.date,
       evidence: "",
       unsure: false,
     };

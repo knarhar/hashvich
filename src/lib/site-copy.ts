@@ -5,7 +5,7 @@
  */
 
 import type { Locale } from "../i18n/config.ts";
-import type { Params } from "../i18n/utils.ts";
+import { t, type Params } from "../i18n/utils.ts";
 import carData from "../data/car-customs.json" with { type: "json" };
 import fxData from "../data/fx-and-fees.json" with { type: "json" };
 import taxData from "../data/salary-tax.json" with { type: "json" };
@@ -59,6 +59,26 @@ export function categoryCopyParams(locale: Locale): Params {
   };
 }
 
+/** Whether the GoatCounter visit counter is switched on in site.json. */
+export const ANALYTICS_ON = Boolean(SITE.analytics.goatcounter_code);
+
+if (ANALYTICS_ON && !SITE.analytics.enabled_from) {
+  throw new Error("site.json: analytics.enabled_from must be set when goatcounter_code is");
+}
+
+/**
+ * The Privacy page's analytics wording and date follow the same setting as
+ * the counter itself, so the page never describes a counter that is not
+ * there, or hides one that is.
+ */
 export function privacyCopyParams(locale: Locale): Params {
-  return { effectiveDate: formatDate(SITE.privacy.effective_from, locale) };
+  const state = ANALYTICS_ON ? "on" : "off";
+  const effective = ANALYTICS_ON
+    ? [SITE.privacy.effective_from, SITE.analytics.enabled_from!].sort().at(-1)!
+    : SITE.privacy.effective_from;
+  return {
+    effectiveDate: formatDate(effective, locale),
+    analyticsSummary: t(`pages.privacy.analytics.${state}.summary`, locale),
+    analyticsText: t(`pages.privacy.analytics.${state}.text`, locale),
+  };
 }

@@ -1,0 +1,15 @@
+---
+/**
+ * GoatCounter visit counter, from src/data/site.json `analytics`.
+ *
+ * Renders nothing while `goatcounter_code` is null, so the site makes no
+ * third-party request until the counter is switched on. GoatCounter sets no
+ * cookies and keeps no IP addresses (sources in site.json); the Privacy page
+ * text switches with the same setting (src/lib/site-copy.ts).
+ */
+import { ANALYTICS_ON, SITE } from "../lib/site-copy.ts";
+
+const endpoint = ANALYTICS_ON ? `https://${SITE.analytics.goatcounter_code}.goatcounter.com/count` : null;
+---
+
+{endpoint && <script is:inline async data-goatcounter={endpoint} src={SITE.analytics.script_src}></script>}
