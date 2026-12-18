@@ -186,6 +186,11 @@
           "For {year} the law says the {healthReduced} health premium is paid by the tax agent. That it comes out of the employee's own pay is confirmed by published guidance rather than by the wording of the law itself.",
           "The law does not state which month's salary decides between the {healthReduced} and {healthFull} share. The calculator uses the current month's salary from that employer."
         ]
+      },
+      "report": {
+        "notes": [
+          "Rates, thresholds and deductions follow the {year} rules."
+        ]
       }
     },
     "entrepreneur": {
@@ -579,6 +584,9 @@
           "Bank rates in the answers above are from {bankRatesDate}; they move several times a day.",
           "Amounts are rounded to the cent."
         ]
+      },
+      "report": {
+        "notes": []
       }
     },
     "transfers": {
