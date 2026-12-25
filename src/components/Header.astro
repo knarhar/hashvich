@@ -198,8 +198,12 @@ const items = calculatorRoutes();
     box-shadow: var(--shadow-sm);
   }
 
+  .menu-trigger:active {
+    transform: scale(var(--press-scale));
+  }
+
   .chev {
-    transition: transform var(--duration-mid) var(--ease-out);
+    transition: transform var(--duration-menu) var(--ease-out);
   }
 
   .menu.is-open .chev {
@@ -227,15 +231,17 @@ const items = calculatorRoutes();
     visibility: hidden;
     transform: translateY(-6px) scale(0.98);
     transition:
-      visibility var(--duration-mid),
-      opacity var(--duration-mid) var(--ease-out),
-      transform var(--duration-mid) var(--ease-out);
+      visibility var(--duration-fast),
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
   }
 
   .menu.is-open .panel {
     opacity: 1;
     visibility: visible;
     transform: none;
+    /* Opening is a little slower than closing. */
+    transition-duration: var(--duration-menu);
   }
 
   /* When the bar wraps, the trigger moves to the left, so open the panel from

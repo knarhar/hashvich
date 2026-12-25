@@ -1,5 +1,5 @@
 ---
-/** A whole-number amount input with a currency sign and a hint. */
+/** An amount input with a currency sign and a hint. */
 interface Props {
   id: string;
   label: string;
@@ -9,9 +9,11 @@ interface Props {
   /** Name the island script reads it by: [data-input="…"]. */
   input: string;
   currency?: string;
+  /** Accept two decimals. Dram fields are whole: the tax bands are in whole drams. */
+  decimals?: boolean;
 }
 
-const { id, label, hint, value, input, currency = "֏" } = Astro.props;
+const { id, label, hint, value, input, currency = "֏", decimals = false } = Astro.props;
 ---
 
 <div class="field">
@@ -21,12 +23,12 @@ const { id, label, hint, value, input, currency = "֏" } = Astro.props;
       id={id}
       name={id}
       type="text"
-      inputmode="numeric"
+      inputmode={decimals ? "decimal" : "numeric"}
       autocomplete="off"
       value={value}
       aria-describedby={`${id}-hint`}
       data-input={input}
-      data-amount
+      data-amount={decimals ? "decimal" : "whole"}
     />
     <span class="currency" aria-hidden="true" data-sign>{currency}</span>
   </div>

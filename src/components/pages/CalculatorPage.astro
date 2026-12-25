@@ -154,6 +154,8 @@ const breadcrumbSchema = {
       )
     }
 
+    <p class="about">{p("about")}</p>
+
     <section class="reveal" aria-labelledby="how">
       <h2 id="how">{p("howItWorks.heading")}</h2>
       <p>{p("howItWorks.intro")}</p>
@@ -302,6 +304,12 @@ const breadcrumbSchema = {
   .intro {
     margin-top: var(--spacing-16);
     max-width: 62ch;
+    color: var(--color-graphite);
+  }
+
+  .about {
+    margin-top: var(--spacing-32);
+    max-width: 68ch;
     color: var(--color-graphite);
   }
 

@@ -124,12 +124,15 @@
   /* A lime-tinted glow for the hover state of lime elements. */
   --shadow-lime: 0 10px 30px rgb(140 190 40 / 0.35);
 
-  /* Motion. One easing and two durations keep transitions coherent. */
+  /* Motion. One easing and a few durations keep transitions coherent. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --duration-fast: 160ms;
+  --duration-menu: 200ms;
   --duration-mid: 320ms;
-  --duration-slow: 620ms;
+  --duration-reveal: 300ms;
+  /* Buttons shrink by this much while pressed. */
+  --press-scale: 0.97;
 
   /* Background pattern: a faint dot grid plus a soft lime bloom up top. */
   --pattern-dot: rgb(20 20 15 / 0.045);

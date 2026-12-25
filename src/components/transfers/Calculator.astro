@@ -46,7 +46,7 @@ const lineLabels = Object.fromEntries(
 const config = { params: TRANSFERS_PARAMS, locale, labels };
 ---
 
-<CalcShell legend={c("legend")} name="transfers" config={config}>
+<CalcShell legend={c("legend")} name="transfers" config={config} ranked>
   <SelectField
     id="direction"
     input="direction"
@@ -77,6 +77,7 @@ const config = { params: TRANSFERS_PARAMS, locale, labels };
     hint={c("amountHint")}
     value={formatAmount(defaults.amount, locale)}
     currency="$"
+    decimals
   />
 
   <ResultPanel

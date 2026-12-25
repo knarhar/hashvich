@@ -67,6 +67,12 @@ export function formatAmount(value: number, locale: Locale): string {
   return formatDecimal(Math.round(value), locale, { maximumFractionDigits: 0 });
 }
 
+/** An amount as it stands in a field: whole, or to the cent if it has cents. */
+export function formatInput(value: number, locale: Locale, decimals: boolean): string {
+  const digits = decimals && Math.round(value * 100) % 100 !== 0 ? 2 : 0;
+  return formatDecimal(value, locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
 /** A number with up to `fractionDigits` decimals, e.g. 404.11 -> "404,11". */
 export function formatNumber(value: number, locale: Locale, fractionDigits: number): string {
   return formatDecimal(value, locale, { maximumFractionDigits: fractionDigits });
@@ -100,13 +106,31 @@ export function formatDate(iso: string, locale: Locale): string {
 }
 
 /**
- * Read a number the way a person typed it: "300 000", "300,000", "300000 ֏".
- * Returns null when nothing numeric is left, so callers can keep the previous
- * value rather than showing NaN.
+ * Read a number the way a person typed or pasted it: "300 000", "300,000",
+ * "300000 ֏", "100.50", "1.234,56". Returns null when nothing numeric is
+ * left, so callers can keep the previous value rather than showing NaN.
+ *
+ * Dots and commas mean different things to different people, so they are read
+ * by position rather than by locale:
+ *   - both present: the last one is the decimal mark;
+ *   - one of them repeated: it groups thousands;
+ *   - a single one before exactly three digits groups thousands ("300,000",
+ *     "15.000"), unless the number starts with 0; otherwise it is the
+ *     decimal mark.
  */
 export function parseAmount(input: string): number | null {
-  const digits = input.replace(/[^\d]/g, "");
-  if (digits === "") return null;
-  const value = Number(digits);
+  const found = input.match(/[.,]?\d(?:[\d.,\s'’]*\d)?/)?.[0].replace(/[\s'’]/g, "");
+  if (!found) return null;
+
+  const last = Math.max(found.lastIndexOf("."), found.lastIndexOf(","));
+  const marks = found.replace(/\d/g, "");
+  const grouped =
+    marks.length > 1
+      ? new Set(marks).size === 1
+      : /^[1-9]\d{0,2}[.,]\d{3}$/.test(found);
+  const whole = last === -1 || grouped ? found : found.slice(0, last);
+  const fraction = last === -1 || grouped ? "" : found.slice(last + 1);
+
+  const value = Number(`${whole.replace(/\D/g, "") || 0}.${fraction || 0}`);
   return Number.isFinite(value) ? value : null;
 }

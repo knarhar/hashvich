@@ -31,7 +31,7 @@ function initReveal(): void {
   for (const group of document.querySelectorAll<HTMLElement>("[data-stagger]")) {
     const children = group.querySelectorAll<HTMLElement>(":scope > .reveal");
     children.forEach((child, i) => {
-      child.style.setProperty("--reveal-delay", `${Math.min(i, 6) * 70}ms`);
+      child.style.setProperty("--reveal-delay", `${Math.min(i, 4) * 40}ms`);
     });
   }
 

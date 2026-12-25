@@ -153,6 +153,7 @@ const monthPatterns = Array.from({ length: 12 }, (_, i) =>
       copy.removeAttribute("role");
       copy.querySelectorAll("[aria-live]").forEach((el) => el.removeAttribute("aria-live"));
       copy.removeAttribute("aria-label");
+      copy.querySelector("[data-result-action]")?.remove();
       copy.querySelectorAll("[hidden]").forEach((el) => el.remove());
       target.append(copy);
     }
@@ -294,6 +295,7 @@ const monthPatterns = Array.from({ length: 12 }, (_, i) =>
     /* The copied result panel, flattened for paper: no lime fill. */
     .report-result :global(.result) {
       position: static;
+      box-shadow: none;
       padding: 0;
       background: none;
       break-inside: avoid;

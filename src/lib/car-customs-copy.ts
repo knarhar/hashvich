@@ -44,6 +44,9 @@ export function carCopyParams(locale: Locale): Params {
   const [petrol, hybrid, ev] = EXAMPLE_CARS.map((car) => carView(car, CBA_RATES, P).breakdown);
 
   return {
+    // Filled in by the calculator's script, from what the visitor typed.
+    enteredCc: "{enteredCc}",
+    litresCc: "{litresCc}",
     year: Number(CBA_RATES.date.slice(0, 4)),
     rateDate: formatDate(CBA_RATES.date, locale),
     eurRate: rate(CBA_RATES.amdPer.EUR),

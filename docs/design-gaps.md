@@ -269,3 +269,23 @@ heading, link target or metadata changed. The owner's choices in 11 and 12
   that wrapped onto two lines, and one right-hand column for amounts.
 - **Screen readers.** The calculator menu is a plain list of links, not an
   ARIA menu, and only the headline figure is announced on a change.
+
+## 19. Dropdowns and form behaviour (2026-12-25)
+
+DESIGN.md has no dropdown. The owner asked for one in the site's own style.
+
+- **Dropdown.** `src/scripts/select.ts` puts a button and list over the native
+  select, which stays in the HTML as the source of truth and as the no-script
+  fallback. The list is the header menu's panel at field width: white, Ash
+  hairline, large shadow, Parchment highlight, 44px rows, a tick on the current
+  choice. It fades in for the pointer only; key presses act at once.
+- **No misleading figure.** When a tax regime is closed to the business, or an
+  engine size looks like litres, the lime panel turns white and gives the
+  reason and a lime button with the way out.
+- **Amounts** accept decimals where cents make sense; dram fields stay whole,
+  because the tax bands are in whole drams.
+- **Language switch** keeps what was entered, in the tab's sessionStorage, for
+  one page load.
+- **Intro** is one sentence above the calculator; the rest follows below it.
+- **Motion.** Scroll reveal 300ms with a 40ms stagger, menu 200ms in and 160ms
+  out, buttons press to 97%.

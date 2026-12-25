@@ -54,7 +54,8 @@ const lineLabels = Object.fromEntries(
 );
 
 // Serialised for the browser: a few numbers, not the data file.
-const config = { params: ENTREPRENEUR_PARAMS, locale, labels, warnings };
+const blocked = { title: c("blockedTitle"), useTurnover: c("useTurnover") };
+const config = { params: ENTREPRENEUR_PARAMS, locale, labels, warnings, blocked };
 ---
 
 <CalcShell legend={c("legend")} name="entrepreneur" config={config}>
@@ -122,10 +123,12 @@ const config = { params: ENTREPRENEUR_PARAMS, locale, labels, warnings };
   import type { Locale } from "../../i18n/config.ts";
   import {
     amountReader,
+    applyBlocked,
     applyBreakdown,
     inputOf,
     mountIslands,
     onAnyInput,
+    setSelect,
   } from "../../scripts/calc-island.ts";
 
   interface Config {
@@ -133,16 +136,23 @@ const config = { params: ENTREPRENEUR_PARAMS, locale, labels, warnings };
     locale: Locale;
     labels: FormulaLabels;
     warnings: Record<Warning, string>;
+    blocked: { title: string; useTurnover: string };
   }
 
   mountIslands<Config>("entrepreneur", (root, config) => {
     const regime = inputOf<HTMLSelectElement>(root, "regime");
     const activity = inputOf<HTMLSelectElement>(root, "activity");
     const turnover = amountReader(inputOf(root, "turnover"), config.locale);
-    const expenses = amountReader(inputOf(root, "expenses"), config.locale);
+    const expensesInput = inputOf(root, "expenses");
+    const expenses = amountReader(expensesInput, config.locale);
     const pension = inputOf(root, "pension");
 
-    onAnyInput(root, () => {
+    const update = () => {
+      // Expenses only reduce turnover tax, and only for some activities.
+      expensesInput.disabled =
+        regime.value === "micro" ||
+        config.params.activities.find((a) => a.key === activity.value)?.expenseCreditPercent == null;
+
       const result = calculateEntrepreneurTax(config.params, {
         regime: regime.value === "micro" ? "micro" : "turnover",
         activity: activity.value as ActivityKey,
@@ -150,11 +160,24 @@ const config = { params: ENTREPRENEUR_PARAMS, locale, labels, warnings };
         expenses: expenses(),
         pensionParticipant: pension.checked,
       });
-      applyBreakdown(
-        root,
-        renderBreakdown(result, config.locale, config.labels),
-        result.warning ? config.warnings[result.warning] : null,
-      );
-    });
+      if (!result.warning) {
+        applyBreakdown(root, renderBreakdown(result, config.locale, config.labels));
+        return;
+      }
+      // The regime is closed to this business, so its tax would mislead.
+      // Turnover tax is offered only where it is open itself.
+      const canUseTurnover =
+        regime.value === "micro" && turnover() <= config.params.turnoverThreshold;
+      applyBlocked(root, {
+        title: config.blocked.title,
+        reason: config.warnings[result.warning],
+        action: canUseTurnover
+          ? { label: config.blocked.useTurnover, run: () => setSelect(regime, "turnover") }
+          : undefined,
+      });
+    };
+
+    onAnyInput(root, update);
+    update();
   });
 </script>

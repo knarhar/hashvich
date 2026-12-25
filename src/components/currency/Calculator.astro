@@ -47,6 +47,7 @@ const config = { params: CURRENCY_PARAMS, locale, labels, signs };
     hint={c("amountHint")}
     value={formatAmount(defaults.amount, locale)}
     currency={currencySign(defaults.from)}
+    decimals
   />
   <SelectField
     id="from"
@@ -56,6 +57,12 @@ const config = { params: CURRENCY_PARAMS, locale, labels, signs };
     selected={defaults.from}
     options={options}
   />
+  <button type="button" class="swap" data-swap hidden>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M5 13V3M2 6l3-3 3 3M11 3v10M8 10l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    {c("swap")}
+  </button>
   <SelectField
     id="to"
     input="to"
@@ -76,6 +83,39 @@ const config = { params: CURRENCY_PARAMS, locale, labels, signs };
   />
 </CalcShell>
 
+<style>
+  .swap {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: 44px;
+    padding: var(--spacing-8) var(--spacing-16);
+    border: 1px solid var(--color-ash);
+    border-radius: var(--radius-pills);
+    background: var(--color-pure-white);
+    color: var(--color-off-black-ink);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .swap[hidden] {
+    display: none;
+  }
+
+  .swap:hover {
+    border-color: var(--color-off-black-ink);
+  }
+
+  .swap:active {
+    transform: scale(var(--press-scale));
+  }
+</style>
+
 <script>
   import { convert, type CurrencyParams } from "../../lib/currency-core.ts";
   import { conversionView, type ConversionLabels } from "../../lib/currency-view.ts";
@@ -86,6 +126,7 @@ const config = { params: CURRENCY_PARAMS, locale, labels, signs };
     inputOf,
     mountIslands,
     onAnyInput,
+    setSelect,
   } from "../../scripts/calc-island.ts";
 
   interface Config {
@@ -102,7 +143,28 @@ const config = { params: CURRENCY_PARAMS, locale, labels, signs };
     const amount = amountReader(amountInput, config.locale);
     const sign = amountInput.parentElement!.querySelector("[data-sign]")!;
 
+    // Picking the currency already on the other side swaps the two, so the
+    // pair is never a currency with itself. Runs before the recalculation,
+    // which listens further out.
+    let pair = [from.value, to.value];
+    const remember = () => (pair = [from.value, to.value]);
+    from.addEventListener("change", () => {
+      if (from.value === to.value) to.value = pair[0]!;
+    });
+    to.addEventListener("change", () => {
+      if (from.value === to.value) from.value = pair[1]!;
+    });
+
+    const swap = root.querySelector<HTMLButtonElement>("[data-swap]")!;
+    swap.hidden = false;
+    swap.addEventListener("click", () => {
+      const previous = from.value;
+      from.value = to.value;
+      setSelect(to, previous);
+    });
+
     onAnyInput(root, () => {
+      remember();
       sign.textContent = config.signs[from.value] ?? from.value;
       const conversion = convert(config.params, { amount: amount(), from: from.value, to: to.value });
       applyBreakdown(root, conversionView(conversion, config.locale, config.labels));
