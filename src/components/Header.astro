@@ -26,7 +26,6 @@ const items = calculatorRoutes();
         <button
           type="button"
           class="menu-trigger"
-          aria-haspopup="true"
           aria-expanded="false"
           aria-controls="calc-menu"
           data-menu-trigger
@@ -37,21 +36,24 @@ const items = calculatorRoutes();
           </svg>
         </button>
 
-        <div class="panel" id="calc-menu" role="menu" data-menu-panel hidden>
+        <div class="panel" id="calc-menu" data-menu-panel hidden>
           <ul>
             {
               items.map((route) => {
                 const name = t(`calculators.${route.key}.name`, locale);
                 const summary = t(`calculators.${route.key}.summary`, locale);
                 return (
-                  <li role="none">
+                  <li>
                     {route.enabled ? (
-                      <a role="menuitem" href={pathFor(route.key, locale)}>
+                      <a
+                        href={pathFor(route.key, locale)}
+                        aria-current={route.key === pageKey ? "page" : undefined}
+                      >
                         <span class="name">{name}</span>
                         <span class="summary">{summary}</span>
                       </a>
                     ) : (
-                      <span class="disabled" role="menuitem" aria-disabled="true">
+                      <span class="disabled">
                         <span class="name">
                           {name}
                           <span class="badge">{t("common.comingSoon", locale)}</span>
@@ -100,6 +102,11 @@ const items = calculatorRoutes();
 
     document.addEventListener("click", (e) => {
       if (!menu.contains(e.target as Node)) close();
+    });
+
+    // Tabbing past the last link closes the panel, so it never covers the page.
+    menu.addEventListener("focusout", (e) => {
+      if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) close();
     });
 
     document.addEventListener("keydown", (e) => {
@@ -216,20 +223,31 @@ const items = calculatorRoutes();
     box-shadow: var(--shadow-lg);
     transform-origin: top right;
     opacity: 0;
+    /* A closed panel never catches clicks, even if its transition is cut off. */
+    visibility: hidden;
     transform: translateY(-6px) scale(0.98);
     transition:
+      visibility var(--duration-mid),
       opacity var(--duration-mid) var(--ease-out),
       transform var(--duration-mid) var(--ease-out);
   }
 
   .menu.is-open .panel {
     opacity: 1;
+    visibility: visible;
     transform: none;
   }
 
   /* When the bar wraps, the trigger moves to the left, so open the panel from
      the left edge instead and grow it toward the roomier right side. */
   @media (max-width: 639px) {
+    /* The bar wraps into two rows here. Only the row with the menu and the
+       languages stays stuck; the wordmark row (44px and its gap) scrolls away,
+       which gives the calculator 60px more of a small screen. */
+    .site-header {
+      top: calc(-1 * (44px + var(--spacing-16)));
+    }
+
     .panel {
       left: 0;
       right: auto;
@@ -260,7 +278,8 @@ const items = calculatorRoutes();
   }
 
   .panel a:hover,
-  .panel a:focus-visible {
+  .panel a:focus-visible,
+  .panel a[aria-current="page"] {
     background: var(--surface-off-white-card);
   }
 

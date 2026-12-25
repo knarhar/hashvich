@@ -66,6 +66,13 @@ const { id, label, hint, value, input, currency = "֏" } = Astro.props;
     font-variant-numeric: tabular-nums;
   }
 
+  /* E.g. the engine size of an electric car: visibly not in use. */
+  input:disabled {
+    background: transparent;
+    color: var(--color-graphite);
+    cursor: not-allowed;
+  }
+
   .currency {
     position: absolute;
     right: var(--spacing-16);

@@ -42,10 +42,13 @@ const {
 } = Astro.props;
 ---
 
-<div class="result" role="region" aria-live="polite" aria-label={heading}>
-  <p class="result-label">{resultLabel}</p>
-  <p class="headline" data-result>{initial.result}</p>
-  <p class="warning" data-warning hidden={!warning}>{warning}</p>
+<div class="result" role="region" aria-label={heading}>
+  {/* Only the headline is announced on a change, not the whole table. */}
+  <div aria-live="polite" aria-atomic="true">
+    <p class="result-label">{resultLabel}</p>
+    <p class="headline" data-result>{initial.result}</p>
+    <p class="warning" data-warning hidden={!warning}>{warning}</p>
+  </div>
 
   <dl class="breakdown">
     <div class="row base-row">
@@ -182,6 +185,14 @@ const {
   /* Also styles the note the island script appends, hence :global. */
   .formula :global(.note) {
     display: block;
+  }
+
+  /* Beside a long form the result stays in view while the fields scroll. */
+  @media (min-width: 768px) and (min-height: 700px) {
+    .result {
+      position: sticky;
+      top: var(--spacing-96);
+    }
   }
 
   @media (min-width: 768px) {

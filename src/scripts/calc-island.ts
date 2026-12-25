@@ -36,12 +36,12 @@ export function inputOf<T extends HTMLElement = HTMLInputElement>(
  * Read an amount field, keeping the last good number so clearing the field
  * does not show NaN. Also regroups the typed number on blur ("300000" becomes
  * "300 000"), but never while typing: regrouping mid-entry moves the caret.
+ * A field left empty gets the number back that the result still uses.
  */
 export function amountReader(input: HTMLInputElement, locale: Locale): () => number {
   let last = parseAmount(input.value) ?? 0;
   input.addEventListener("blur", () => {
-    const parsed = parseAmount(input.value);
-    if (parsed !== null) input.value = formatAmount(parsed, locale);
+    input.value = formatAmount(parseAmount(input.value) ?? last, locale);
   });
   return () => {
     const parsed = parseAmount(input.value);

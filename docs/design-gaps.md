@@ -248,3 +248,24 @@ button is the standard primary pill, placed under the calculator. The PDF
 itself is made by the browser's print dialog ("Save as PDF"), so no PDF
 library or server is involved. Each sheet carries "1 / 2" in its bottom-right
 margin (caption size, Graphite), so a loose page shows there are others.
+
+## 18. Usability pass (2026-12-25)
+
+DESIGN.md does not cover these; the simplest option was taken. No text,
+heading, link target or metadata changed. The owner's choices in 11 and 12
+(shadows, motion, background, sticky dropdown header) are kept.
+
+- **Result in view.** On phones a lime bar at the bottom edge repeats the
+  headline figure while the form is on screen; it is empty in the HTML and
+  filled by script. From 768px the result panel is sticky beside the form.
+- **Header on phones.** Only the menu and language row stays stuck (77px
+  instead of 137px); the wordmark row scrolls away.
+- **Links** in content are underlined again, as DESIGN.md asks. Tailwind's
+  reset had removed it. Lists show their numbers and bullets for the same
+  reason.
+- **Fields.** Selects use the header menu's chevron; a disabled field loses
+  its white fill; an amount left empty gets back the number still in use.
+- **Worked examples** use a plain medium-weight title, not an uppercase pill
+  that wrapped onto two lines, and one right-hand column for amounts.
+- **Screen readers.** The calculator menu is a plain list of links, not an
+  ARIA menu, and only the headline figure is announced on a change.

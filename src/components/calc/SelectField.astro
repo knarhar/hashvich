@@ -15,6 +15,7 @@ const { id, label, hint, options, selected, input } = Astro.props;
 
 <div class="field">
   <label for={id}>{label}</label>
+  <div class="select">
   <select id={id} name={id} aria-describedby={`${id}-hint`} data-input={input}>
     {
       options.map((option) => (
@@ -24,6 +25,10 @@ const { id, label, hint, options, selected, input } = Astro.props;
       ))
     }
   </select>
+  <svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+    <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  </div>
   <p id={`${id}-hint`} class="hint">{hint}</p>
 </div>
 
@@ -41,18 +46,33 @@ const { id, label, hint, options, selected, input } = Astro.props;
     color: var(--color-graphite);
   }
 
-  select {
-    width: 100%;
+  .select {
+    position: relative;
     margin-top: var(--spacing-8);
-    padding: var(--spacing-12) var(--spacing-16);
+  }
+
+  .chev {
+    position: absolute;
+    right: var(--spacing-16);
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  select {
+    appearance: none;
+    width: 100%;
+    padding: var(--spacing-12) var(--spacing-40) var(--spacing-12) var(--spacing-16);
+    text-overflow: ellipsis;
     border: 1px solid var(--color-ash);
     border-radius: var(--radius-inputs);
     background: var(--color-pure-white);
     color: var(--color-off-black-ink);
     font-family: inherit;
     /*
-      The native dropdown arrow is kept: without it the control reads as a
-      text field. iOS only zooms on focus under 16px; this is 16px.
+      The arrow is the header menu's chevron: the native one sits against the
+      edge and indents the text differently from the amount fields. iOS only
+      zooms on focus under 16px; this is 16px.
     */
     font-size: var(--text-body);
     line-height: 1.4;

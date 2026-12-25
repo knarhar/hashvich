@@ -151,7 +151,7 @@ const monthPatterns = Array.from({ length: 12 }, (_, i) =>
     if (result) {
       const copy = result.cloneNode(true) as HTMLElement;
       copy.removeAttribute("role");
-      copy.removeAttribute("aria-live");
+      copy.querySelectorAll("[aria-live]").forEach((el) => el.removeAttribute("aria-live"));
       copy.removeAttribute("aria-label");
       copy.querySelectorAll("[hidden]").forEach((el) => el.remove());
       target.append(copy);
@@ -293,6 +293,7 @@ const monthPatterns = Array.from({ length: 12 }, (_, i) =>
 
     /* The copied result panel, flattened for paper: no lime fill. */
     .report-result :global(.result) {
+      position: static;
       padding: 0;
       background: none;
       break-inside: avoid;

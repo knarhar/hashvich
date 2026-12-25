@@ -29,6 +29,16 @@ const { legend, name, config } = Astro.props;
 
   <slot name="result" />
 
+  {/*
+    Phones only: the form is taller than the screen, so the headline figure
+    follows along the bottom edge until the result panel itself is reached.
+    Empty and hidden in the HTML; the script below fills it.
+  */}
+  <a class="follow" href={`#${name}-result`} data-follow hidden>
+    <span data-follow-label></span>
+    <span class="follow-value" data-follow-value></span>
+  </a>
+
   {/* A data block, not code: is:inline keeps Astro from trying to bundle it. */}
   <script
     is:inline
@@ -38,7 +48,62 @@ const { legend, name, config } = Astro.props;
   />
 </section>
 
+<script>
+  for (const calc of document.querySelectorAll<HTMLElement>("[data-calculator]")) {
+    const bar = calc.querySelector<HTMLAnchorElement>("[data-follow]");
+    const result = calc.querySelector<HTMLElement>(".result");
+    const headline = result?.querySelector<HTMLElement>("[data-result]");
+    const label = result?.querySelector<HTMLElement>(".result-label");
+    if (!bar || !result || !headline || !label) continue;
+
+    result.id = `${calc.dataset.calculator}-result`;
+    bar.querySelector("[data-follow-label]")!.textContent = label.textContent;
+    const value = bar.querySelector("[data-follow-value]")!;
+    const copy = () => (value.textContent = headline.textContent);
+    copy();
+    new MutationObserver(copy).observe(headline, { childList: true, characterData: true, subtree: true });
+
+    // Shown while the form is on screen and the figure is still below it.
+    const form = calc.querySelector<HTMLElement>(".inputs")!;
+    const place = () => {
+      const bottom = window.innerHeight;
+      const formTop = form.getBoundingClientRect().top;
+      bar.hidden = !(formTop < bottom / 2 && headline.getBoundingClientRect().bottom > bottom);
+    };
+    place();
+    window.addEventListener("scroll", place, { passive: true });
+    window.addEventListener("resize", place);
+  }
+</script>
+
 <style>
+  .follow {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    padding: var(--spacing-12) var(--spacing-20);
+    padding-bottom: calc(var(--spacing-12) + env(safe-area-inset-bottom));
+    background: var(--color-electric-lime);
+    color: var(--color-off-black-ink);
+    font-size: var(--text-body-sm);
+    text-decoration: none;
+  }
+
+  .follow[hidden] {
+    display: none;
+  }
+
+  .follow-value {
+    font-size: var(--text-subheading);
+    font-weight: var(--font-weight-medium);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
   .calc {
     display: grid;
     gap: var(--spacing-24);
@@ -65,6 +130,11 @@ const { legend, name, config } = Astro.props;
   }
 
   @media (min-width: 768px) {
+    /* The result sits beside the form here. */
+    .follow {
+      display: none;
+    }
+
     .calc {
       grid-template-columns: 1fr 1fr;
       align-items: start;
