@@ -20,7 +20,6 @@ import Breadcrumbs from "../Breadcrumbs.astro";
 import CalculatorCards from "../CalculatorCards.astro";
 import JsonLd from "../JsonLd.astro";
 import Card from "../ui/Card.astro";
-import Tag from "../ui/Tag.astro";
 import PrintReport from "../calc/PrintReport.astro";
 
 interface WorkedExample {
@@ -155,6 +154,8 @@ const breadcrumbSchema = {
       )
     }
 
+    <p class="about">{p("about")}</p>
+
     <section class="reveal" aria-labelledby="how">
       <h2 id="how">{p("howItWorks.heading")}</h2>
       <p>{p("howItWorks.intro")}</p>
@@ -171,7 +172,7 @@ const breadcrumbSchema = {
         {
           examples.map((example) => (
             <Card surface="white" class="reveal">
-              <Tag>{example.label}</Tag>
+              <p class="example-title">{example.label}</p>
               <dl class="example-rows">
                 {example.result.lines.map((line) => (
                   <div class="example-row">
@@ -306,12 +307,19 @@ const breadcrumbSchema = {
     color: var(--color-graphite);
   }
 
+  .about {
+    margin-top: var(--spacing-32);
+    max-width: 68ch;
+    color: var(--color-graphite);
+  }
+
   section > p {
     max-width: 68ch;
     color: var(--color-graphite);
   }
 
   .steps {
+    list-style: decimal;
     margin: var(--spacing-20) 0 0;
     padding-left: var(--spacing-20);
     display: grid;
@@ -353,10 +361,15 @@ const breadcrumbSchema = {
     gap: var(--spacing-8);
   }
 
+  .example-title {
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* Same shape as the result panel: amounts in one right-hand column, the
+     formula under its label. */
   .example-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr auto;
     gap: var(--spacing-4) var(--spacing-16);
     align-items: baseline;
     font-size: var(--text-body-sm);
@@ -372,10 +385,7 @@ const breadcrumbSchema = {
   }
 
   .example-row dd {
-    margin: 0;
-    display: flex;
-    gap: var(--spacing-12);
-    align-items: baseline;
+    display: contents;
   }
 
   /*
@@ -385,12 +395,14 @@ const breadcrumbSchema = {
     token for de-emphasised text.
   */
   .example-row .formula {
+    grid-area: 2 / 1 / auto / -1;
     font-size: var(--text-caption);
     color: var(--color-graphite);
     font-variant-numeric: tabular-nums;
   }
 
   .example-row .amount {
+    grid-area: 1 / 2;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -505,6 +517,7 @@ const breadcrumbSchema = {
   }
 
   .disclaimer ul {
+    list-style: disc;
     margin: var(--spacing-16) 0 0;
     padding-left: var(--spacing-20);
     display: grid;
@@ -517,6 +530,7 @@ const breadcrumbSchema = {
   /* Example cards stretch to equal height so the row reads evenly. */
   .examples > :global(.card) {
     height: 100%;
+    padding: var(--spacing-24);
   }
 
   @media (min-width: 768px) {

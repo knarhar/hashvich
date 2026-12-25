@@ -76,6 +76,8 @@ html {
   /* Anchor jumps ease rather than snap; the wheel smoothing is a progressive
      enhancement layered on top in JS. Overridden under reduced motion below. */
   scroll-behavior: smooth;
+  /* Anchors and focused fields stop below the sticky header. */
+  scroll-padding-top: var(--spacing-96);
 }
 
 body {
@@ -127,8 +129,15 @@ p {
   margin: 0;
 }
 
+/*
+  DESIGN.md: "the underline is the affordance" for in-content links. Tailwind's
+  reset removes it, so it is put back here; navigation, cards and buttons opt
+  out in their own styles.
+*/
 a {
   color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Visible focus for keyboard users; lime is the system's only accent. */
@@ -187,10 +196,10 @@ a {
 */
 html.js :where(.reveal) {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(12px);
   transition:
-    opacity var(--duration-slow) var(--ease-out),
-    transform var(--duration-slow) var(--ease-out);
+    opacity var(--duration-reveal) var(--ease-out),
+    transform var(--duration-reveal) var(--ease-out);
   transition-delay: var(--reveal-delay, 0ms);
 }
 

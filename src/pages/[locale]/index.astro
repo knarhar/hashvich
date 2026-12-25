@@ -77,7 +77,13 @@ const listSchema = {
       <section class="group" aria-labelledby={`cat-${category.key}`}>
         <div class="group-head">
           <h2 id={`cat-${category.key}`}>{t(`pages.${category.key}.breadcrumb`)}</h2>
-          <a class="all" href={pathFor(category.key, locale)}>
+          {/* The same words three times over, so each is named with its category. */}
+          <a
+            id={`all-${category.key}`}
+            class="all"
+            href={pathFor(category.key, locale)}
+            aria-labelledby={`all-${category.key} cat-${category.key}`}
+          >
             {t("pages.home.categoryLink")}
           </a>
         </div>

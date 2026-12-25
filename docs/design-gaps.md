@@ -248,3 +248,44 @@ button is the standard primary pill, placed under the calculator. The PDF
 itself is made by the browser's print dialog ("Save as PDF"), so no PDF
 library or server is involved. Each sheet carries "1 / 2" in its bottom-right
 margin (caption size, Graphite), so a loose page shows there are others.
+
+## 18. Usability pass (2026-12-25)
+
+DESIGN.md does not cover these; the simplest option was taken. No text,
+heading, link target or metadata changed. The owner's choices in 11 and 12
+(shadows, motion, background, sticky dropdown header) are kept.
+
+- **Result in view.** On phones a lime bar at the bottom edge repeats the
+  headline figure while the form is on screen; it is empty in the HTML and
+  filled by script. From 768px the result panel is sticky beside the form.
+- **Header on phones.** Only the menu and language row stays stuck (77px
+  instead of 137px); the wordmark row scrolls away.
+- **Links** in content are underlined again, as DESIGN.md asks. Tailwind's
+  reset had removed it. Lists show their numbers and bullets for the same
+  reason.
+- **Fields.** Selects use the header menu's chevron; a disabled field loses
+  its white fill; an amount left empty gets back the number still in use.
+- **Worked examples** use a plain medium-weight title, not an uppercase pill
+  that wrapped onto two lines, and one right-hand column for amounts.
+- **Screen readers.** The calculator menu is a plain list of links, not an
+  ARIA menu, and only the headline figure is announced on a change.
+
+## 19. Dropdowns and form behaviour (2026-12-25)
+
+DESIGN.md has no dropdown. The owner asked for one in the site's own style.
+
+- **Dropdown.** `src/scripts/select.ts` puts a button and list over the native
+  select, which stays in the HTML as the source of truth and as the no-script
+  fallback. The list is the header menu's panel at field width: white, Ash
+  hairline, large shadow, Parchment highlight, 44px rows, a tick on the current
+  choice. It fades in for the pointer only; key presses act at once.
+- **No misleading figure.** When a tax regime is closed to the business, or an
+  engine size looks like litres, the lime panel turns white and gives the
+  reason and a lime button with the way out.
+- **Amounts** accept decimals where cents make sense; dram fields stay whole,
+  because the tax bands are in whole drams.
+- **Language switch** keeps what was entered, in the tab's sessionStorage, for
+  one page load.
+- **Intro** is one sentence above the calculator; the rest follows below it.
+- **Motion.** Scroll reveal 300ms with a 40ms stagger, menu 200ms in and 160ms
+  out, buttons press to 97%.

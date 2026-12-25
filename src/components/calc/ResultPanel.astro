@@ -42,10 +42,15 @@ const {
 } = Astro.props;
 ---
 
-<div class="result" role="region" aria-live="polite" aria-label={heading}>
-  <p class="result-label">{resultLabel}</p>
-  <p class="headline" data-result>{initial.result}</p>
-  <p class="warning" data-warning hidden={!warning}>{warning}</p>
+<div class="result" role="region" aria-label={heading}>
+  {/* Only the headline is announced on a change, not the whole table. */}
+  <div aria-live="polite" aria-atomic="true">
+    <p class="result-label">{resultLabel}</p>
+    <p class="headline" data-result>{initial.result}</p>
+    <p class="warning" data-warning hidden={!warning}>{warning}</p>
+  </div>
+  {/* Shown with a blocked result: the way out, e.g. another tax regime. */}
+  <button type="button" class="action" data-result-action hidden></button>
 
   <dl class="breakdown">
     <div class="row base-row">
@@ -111,6 +116,43 @@ const {
   }
 
   .warning[hidden] {
+    display: none;
+  }
+
+  /* No figure to show: the panel says why instead. */
+  .result[data-blocked] {
+    background: var(--color-pure-white);
+    box-shadow: inset 0 0 0 1px var(--color-ash);
+  }
+
+  .result[data-blocked] .result-label,
+  .result[data-blocked] .breakdown {
+    display: none;
+  }
+
+  .result[data-blocked] .headline {
+    font-size: var(--text-subheading);
+    line-height: var(--text-subheading--line-height);
+    letter-spacing: normal;
+  }
+
+  .action {
+    margin-top: var(--spacing-16);
+    min-height: 44px;
+    padding: var(--spacing-8) var(--spacing-20);
+    border-radius: var(--radius-buttons);
+    background: var(--color-electric-lime);
+    color: var(--color-off-black-ink);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .action:active {
+    transform: scale(var(--press-scale));
+  }
+
+  .action[hidden] {
     display: none;
   }
 
@@ -182,6 +224,14 @@ const {
   /* Also styles the note the island script appends, hence :global. */
   .formula :global(.note) {
     display: block;
+  }
+
+  /* Beside a long form the result stays in view while the fields scroll. */
+  @media (min-width: 768px) and (min-height: 700px) {
+    .result {
+      position: sticky;
+      top: var(--spacing-96);
+    }
   }
 
   @media (min-width: 768px) {

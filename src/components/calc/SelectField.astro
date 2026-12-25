@@ -1,5 +1,8 @@
 ---
-/** A labelled native select with a hint. */
+/**
+ * A labelled dropdown with a hint. The HTML is a native select; the script in
+ * src/scripts/select.ts puts the site's own list over it.
+ */
 interface Props {
   id: string;
   label: string;
@@ -14,7 +17,8 @@ const { id, label, hint, options, selected, input } = Astro.props;
 ---
 
 <div class="field">
-  <label for={id}>{label}</label>
+  <label id={`${id}-label`} for={id}>{label}</label>
+  <div class="select" data-select>
   <select id={id} name={id} aria-describedby={`${id}-hint`} data-input={input}>
     {
       options.map((option) => (
@@ -24,8 +28,17 @@ const { id, label, hint, options, selected, input } = Astro.props;
       ))
     }
   </select>
+  <svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+    <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  <ul class="list" id={`${id}-list`} role="listbox" aria-labelledby={`${id}-label`} data-select-list hidden></ul>
+  </div>
   <p id={`${id}-hint`} class="hint">{hint}</p>
 </div>
+
+<script>
+  import "../../scripts/select.ts";
+</script>
 
 <style>
   label {
@@ -41,20 +54,135 @@ const { id, label, hint, options, selected, input } = Astro.props;
     color: var(--color-graphite);
   }
 
-  select {
-    width: 100%;
+  .select {
+    position: relative;
     margin-top: var(--spacing-8);
-    padding: var(--spacing-12) var(--spacing-16);
+  }
+
+  .chev {
+    position: absolute;
+    right: var(--spacing-16);
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  /* The button is made by the script, hence :global. */
+  select,
+  .select :global(.select-button) {
+    display: block;
+    appearance: none;
+    width: 100%;
+    padding: var(--spacing-12) var(--spacing-40) var(--spacing-12) var(--spacing-16);
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
     border: 1px solid var(--color-ash);
     border-radius: var(--radius-inputs);
     background: var(--color-pure-white);
     color: var(--color-off-black-ink);
     font-family: inherit;
     /*
-      The native dropdown arrow is kept: without it the control reads as a
-      text field. iOS only zooms on focus under 16px; this is 16px.
+      The arrow is the header menu's chevron: the native one sits against the
+      edge and indents the text differently from the amount fields. iOS only
+      zooms on focus under 16px; this is 16px.
     */
     font-size: var(--text-body);
     line-height: 1.4;
+  }
+
+  select[hidden] {
+    display: none;
+  }
+
+  /* Unlike the native one, the button wraps: the end of an option is often
+     what tells it apart ("..., not from the EAEU"). */
+  .select :global(.select-button) {
+    white-space: normal;
+  }
+
+  .select :global(.select-button[aria-expanded="true"]) {
+    border-color: var(--color-off-black-ink);
+  }
+
+  .chev {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .select :global(.select-button[aria-expanded="true"]) ~ .chev {
+    transform: translateY(-50%) rotate(180deg);
+  }
+
+  /* The header menu's panel, at field width. Above the phone result bar,
+     under the site header. */
+  .list {
+    position: absolute;
+    z-index: 45;
+    inset: calc(100% + var(--spacing-4)) 0 auto;
+    margin: 0;
+    padding: var(--spacing-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+    background: var(--color-pure-white);
+    border: 1px solid var(--color-ash);
+    border-radius: var(--radius-inputs);
+    box-shadow: var(--shadow-lg);
+    transform-origin: top;
+  }
+
+  .list[hidden] {
+    display: none;
+  }
+
+  .list:global(.is-above) {
+    inset: auto 0 calc(100% + var(--spacing-4));
+    transform-origin: bottom;
+  }
+
+  .list:global(.is-animated) {
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+
+  .list :global(li) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    min-height: 44px;
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--radius-inputs);
+    line-height: 1.4;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .list :global(li.is-active) {
+    background: var(--surface-off-white-card);
+  }
+
+  .list :global(li[aria-selected="true"]) {
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* A tick, drawn from two borders. */
+  .list :global(li[aria-selected="true"]::after) {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 11px;
+    margin: 0 var(--spacing-4) var(--spacing-4) 0;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
   }
 </style>

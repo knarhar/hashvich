@@ -12,6 +12,7 @@ import assert from "node:assert/strict";
 import {
   formatAmd,
   formatAmount,
+  formatInput,
   formatDate,
   formatDecimal,
   formatNumber,
@@ -79,6 +80,36 @@ describe("parseAmount", () => {
     assert.equal(parseAmount("300 000 ֏"), 300_000);
     // Non-breaking space, which is what Intl actually emits in ru/hy.
     assert.equal(parseAmount("300 000"), 300_000);
+  });
+
+  it("reads decimals with a dot or a comma", () => {
+    assert.equal(parseAmount("100.50"), 100.5);
+    assert.equal(parseAmount("100,5"), 100.5);
+    assert.equal(parseAmount("15000.00"), 15_000);
+    assert.equal(parseAmount("300000,00"), 300_000);
+    assert.equal(parseAmount("2.0"), 2);
+    assert.equal(parseAmount("0,125"), 0.125);
+    assert.equal(parseAmount(".5"), 0.5);
+    assert.equal(parseAmount("100."), 100);
+  });
+
+  it("tells thousands from decimals in pasted prices", () => {
+    assert.equal(parseAmount("15.000"), 15_000);
+    assert.equal(parseAmount("$1,234.56"), 1_234.56);
+    assert.equal(parseAmount("1.234,56 €"), 1_234.56);
+    assert.equal(parseAmount("1,234,567"), 1_234_567);
+    assert.equal(parseAmount("12 345,67 р."), 12_345.67);
+    assert.equal(parseAmount("руб. 500"), 500);
+    assert.equal(parseAmount("2000 cm3"), 2_000);
+  });
+
+  it("round-trips what formatInput produces", () => {
+    for (const locale of LOCALES) {
+      for (const value of [0, 0.05, 100.5, 1_234.56, 15_000, 1_125_000.99]) {
+        assert.equal(parseAmount(formatInput(value, locale, true)), value, `${locale} ${value}`);
+      }
+      assert.equal(parseAmount(formatInput(300_000.4, locale, false)), 300_000);
+    }
   });
 
   it("returns null when there is nothing to read", () => {

@@ -71,7 +71,12 @@ const monthName = new Intl.DateTimeFormat(intlLocale(locale), { month: "long", t
 const years = Array.from({ length: 31 }, (_, i) => thisYear - i);
 
 // Serialised for the browser: a few tables and rates, not the data files.
-const config = { params: CAR_CUSTOMS_PARAMS, rates: CBA_RATES, locale, labels, warnings };
+const litres = {
+  title: c("litres.title"),
+  reason: c("litres.reason"),
+  action: c("litres.action"),
+};
+const config = { params: CAR_CUSTOMS_PARAMS, rates: CBA_RATES, locale, labels, warnings, litres };
 ---
 
 <CalcShell legend={c("legend")} name="car-customs" config={config}>
@@ -126,6 +131,7 @@ const config = { params: CAR_CUSTOMS_PARAMS, rates: CBA_RATES, locale, labels, w
     hint={c("ccHint")}
     value={formatAmount(defaults.engineCc, locale)}
     currency="cm³"
+    decimals
   />
   <AmountField
     id="price"
@@ -134,6 +140,7 @@ const config = { params: CAR_CUSTOMS_PARAMS, rates: CBA_RATES, locale, labels, w
     hint={c("priceHint")}
     value={formatAmount(defaults.price, locale)}
     currency="€"
+    decimals
   />
   <SelectField
     id="currency"
@@ -174,8 +181,10 @@ const config = { params: CAR_CUSTOMS_PARAMS, rates: CBA_RATES, locale, labels, w
   import type { CbaRates } from "../../lib/cba-rates.ts";
   import { renderBreakdown, type FormulaLabels } from "../../lib/breakdown.ts";
   import type { Locale } from "../../i18n/config.ts";
+  import { formatAmount, formatNumber } from "../../lib/format.ts";
   import {
     amountReader,
+    applyBlocked,
     applyBreakdown,
     inputOf,
     mountIslands,
@@ -188,7 +197,11 @@ const config = { params: CAR_CUSTOMS_PARAMS, rates: CBA_RATES, locale, labels, w
     locale: Locale;
     labels: FormulaLabels;
     warnings: Record<CarWarning, string>;
+    litres: { title: string; reason: string; action: string };
   }
+
+  /** At or below this an engine size is litres, not cm³: "2.0", "1,6". */
+  const MAX_LITRES = 10;
 
   const SIGN: Record<PriceCurrency, string> = { EUR: "€", USD: "$", RUB: "₽", AMD: "֏" };
 
@@ -204,11 +217,38 @@ const config = { params: CAR_CUSTOMS_PARAMS, rates: CBA_RATES, locale, labels, w
     const currency = inputOf<HTMLSelectElement>(root, "currency");
     const priceSign = priceInput.parentElement!.querySelector("[data-sign]")!;
 
+    let lastCc = engine();
     const update = () => {
       const cur = currency.value as PriceCurrency;
       priceSign.textContent = SIGN[cur];
       const isEv = fuel.value === "electric";
       engineInput.disabled = isEv;
+
+      // "2.0" means litres. Ask rather than assume, but not while the field is
+      // being typed in: "2" is also how "2000" starts.
+      const entered = engine();
+      const isLitres = !isEv && entered > 0 && entered <= MAX_LITRES;
+      if (isLitres && document.activeElement !== engineInput) {
+        const cc = Math.round(entered * 1000);
+        const text = {
+          entered: formatNumber(entered, config.locale, 2),
+          cc: formatAmount(cc, config.locale),
+        };
+        const fill = (s: string) => s.replace("{enteredCc}", text.entered).replace("{litresCc}", text.cc);
+        applyBlocked(root, {
+          title: config.litres.title,
+          reason: fill(config.litres.reason),
+          action: {
+            label: fill(config.litres.action),
+            run: () => {
+              engineInput.value = text.cc;
+              update();
+            },
+          },
+        });
+        return;
+      }
+      if (!isLitres) lastCc = entered;
 
       const view = carView(
         {
@@ -217,7 +257,7 @@ const config = { params: CAR_CUSTOMS_PARAMS, rates: CBA_RATES, locale, labels, w
           year: Number(year.value),
           month: month.value ? Number(month.value) : null,
           // An engine of 0 cm³ has no tariff band; keep the last real size.
-          engineCc: Math.max(engine(), 1),
+          engineCc: Math.max(Math.round(lastCc), 1),
           price: price(),
           currency: cur,
           clearanceDate: new Date().toISOString().slice(0, 10),
@@ -233,6 +273,7 @@ const config = { params: CAR_CUSTOMS_PARAMS, rates: CBA_RATES, locale, labels, w
     };
 
     onAnyInput(root, update);
+    engineInput.addEventListener("blur", update);
     // The server rendered the build date; recalculate for today.
     update();
   });

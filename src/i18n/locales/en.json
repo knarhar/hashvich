@@ -83,7 +83,8 @@
       "description": "Work out take-home pay in Armenia for {year}: income tax at {rate}, pension contribution, stamp payment and health insurance. Step-by-step breakdown with links to the law.",
       "breadcrumb": "Salary calculator",
       "h1": "Armenia salary tax calculator {year}",
-      "intro": "Enter a gross monthly salary and this gross-to-net calculator shows the net pay left after every mandatory withholding: income tax, the funded pension contribution, the stamp payment and the health insurance premium. Every figure comes from the law, and the sources are listed at the foot of the page.",
+      "intro": "Enter a gross monthly salary and see the net pay left after tax.",
+      "about": "This gross-to-net calculator takes off every mandatory withholding: income tax, the funded pension contribution, the stamp payment and the health insurance premium. Every figure comes from the law, and the sources are listed at the foot of the page.",
       "calculator": {
         "legend": "Calculation inputs",
         "grossLabel": "Gross monthly salary",
@@ -198,7 +199,8 @@
       "description": "Work out what an individual entrepreneur (sole proprietor) pays in Armenia in {year}: turnover tax by activity, the micro-enterprise regime, the fixed {fixedProfitTaxMonthly} a month, pension, stamp payment and health insurance. Step by step, with links to the law.",
       "breadcrumb": "Sole proprietor tax",
       "h1": "Armenia individual entrepreneur tax calculator {year}",
-      "intro": "Choose a regime and an activity, enter a year's turnover, and see what an individual entrepreneur (sole proprietor) in Armenia pays: turnover tax, the fixed profit tax, the pension payment, the stamp payment and health insurance. Every rate comes from the Tax Code and the laws in force; the sources are listed at the foot of the page.",
+      "intro": "Enter a year's turnover and see what an individual entrepreneur (sole proprietor) in Armenia pays.",
+      "about": "For the regime and activity you choose, the calculator adds up turnover tax, the fixed profit tax, the pension payment, the stamp payment and health insurance. Every rate comes from the Tax Code and the laws in force; the sources are listed at the foot of the page.",
       "calculator": {
         "legend": "Calculation inputs",
         "regimeLabel": "Tax regime",
@@ -240,7 +242,9 @@
           "overTurnoverThreshold": "Above {turnoverThreshold} of turnover, turnover tax is not available: the entrepreneur moves to the general regime with VAT.",
           "overMicroThreshold": "Above {microThreshold} of turnover, the micro-enterprise regime is not available.",
           "microExcluded": "The micro-enterprise regime is closed to this activity: it excludes trade, software development and income from rent, interest and royalties."
-        }
+        },
+        "blockedTitle": "This regime is not available",
+        "useTurnover": "Calculate with turnover tax"
       },
       "howItWorks": {
         "heading": "How individual entrepreneur tax is calculated in Armenia",
@@ -341,7 +345,8 @@
       "description": "Work out the customs payments on a car imported into Armenia in {year}: the unified payment for individuals, duty and {vatRate} VAT for companies, electric cars and hybrids, and the environmental tax. Step by step at the central bank rate, with links to the law.",
       "breadcrumb": "Car import customs",
       "h1": "Armenia car customs clearance calculator {year}",
-      "intro": "Say who is importing and from where, then the car's fuel, year, engine size and price, and this car import duty calculator shows every customs payment for bringing it into Armenia: the unified payment or the duty, VAT and the environmental tax. It covers cars from the USA, Georgia, the UAE, China, Europe and the EAEU. Rates come from the EAEU customs tariff and the Armenian Tax Code; the sources are listed at the foot of the page.",
+      "intro": "Enter the car's details and see every customs payment for bringing it into Armenia.",
+      "about": "This car import duty calculator works out the unified payment or the duty, VAT and the environmental tax from who is importing and from where, and the car's fuel, year, engine size and price. It covers cars from the USA, Georgia, the UAE, China, Europe and the EAEU. Rates come from the EAEU customs tariff and the Armenian Tax Code; the sources are listed at the foot of the page.",
       "calculator": {
         "legend": "Car details",
         "situationLabel": "Who imports, and from where",
@@ -392,6 +397,11 @@
         "warnings": {
           "hybridAssumed": "The hybrid is charged {hybridPercent}, as the official calculator does. If the combustion engine is more powerful than the electric motor, duty follows the petrol or diesel table instead.",
           "eaeuEnvUnconfirmed": "No source confirms whether the first car of the year is exempt from the environmental tax, so it is included."
+        },
+        "litres": {
+          "title": "Check the engine size",
+          "reason": "You entered {enteredCc} cm³. If that is litres, enter {litresCc} cm³.",
+          "action": "Use {litresCc} cm³"
         }
       },
       "howItWorks": {
@@ -410,7 +420,7 @@
       "examples": {
         "heading": "Worked examples",
         "intro": "Three cars an individual brings in for their own use from outside the EAEU: an older petrol car, a recent hybrid and an electric car. Calculated for {rateDate} at that day's central bank rate, with the same code as the calculator above.",
-        "caseLabel": "{fuel} · {carYear} · {cc} cm³ · {price}",
+        "caseLabel": "{fuel} · {carYear} · {litresCc} cm³ · {price}",
         "caseLabelEv": "{fuel} · {carYear} · {price}",
         "netLabel": "With customs",
         "totalLabel": "Customs payments"
@@ -494,11 +504,12 @@
       "description": "Convert dollars, euros, rubles and other currencies ({currencyCount} in all) to Armenian drams at the official Central Bank of Armenia rate of {rateDate}: $1 = {usdRate}. Updated every business day.",
       "breadcrumb": "Currency converter",
       "h1": "USD to AMD converter: dram, dollar, euro and ruble",
-      "intro": "Enter an amount and pick two currencies: the converter uses the Central Bank of Armenia rate of {rateDate}, taken straight from the central bank and updated every business day. Banks and exchange offices use their own rates; the difference is explained below.",
+      "intro": "Enter an amount and pick two currencies: the converter uses the Central Bank of Armenia rate of {rateDate}.",
+      "about": "The rate is taken straight from the central bank and updated every business day. Banks and exchange offices use their own rates; the difference is explained below.",
       "calculator": {
         "legend": "What to convert",
         "amountLabel": "Amount",
-        "amountHint": "A whole number, in the currency you convert from.",
+        "amountHint": "In the currency you convert from.",
         "fromLabel": "From",
         "fromHint": "Central Bank of Armenia rate of {rateDate}: $1 = {usdRate}, €1 = {eurRate}, ₽1 = {rubRate}.",
         "toLabel": "To",
@@ -509,7 +520,8 @@
         "rateLabel": "Rate",
         "inverseLabel": "Inverse rate",
         "directRate": "Central Bank of Armenia, {rateDate}",
-        "crossRate": "via the dram:"
+        "crossRate": "via the dram:",
+        "swap": "Swap currencies"
       },
       "howItWorks": {
         "heading": "How the conversion works",
@@ -594,7 +606,8 @@
       "description": "What sending money to or from Armenia really costs: the bank fee plus the exchange margin. {bankCount} of the largest banks compared for dollars, euros and rubles, step by step, with links to their tariffs.",
       "breadcrumb": "Transfer fees",
       "h1": "Send money to Armenia and abroad: fees compared",
-      "intro": "A bank charges for a transfer twice: the fee, and the gap in its exchange rate, which often costs more. Pick a direction, a currency and an amount, and this calculator ranks {bankCount} of Armenia's largest banks by the full cost of the transfer, cheapest first.",
+      "intro": "Compare {bankCount} of Armenia's largest banks by the full cost of a transfer, cheapest first.",
+      "about": "A bank charges for a transfer twice: the fee, and the gap in its exchange rate, which often costs more. This calculator adds up both for the direction, currency and amount you pick.",
       "calculator": {
         "legend": "Transfer details",
         "directionLabel": "What you are doing",
@@ -797,7 +810,7 @@
       "sections": [
         {
           "heading": "What you enter into the calculators",
-          "text": "Every calculation runs in your browser. Amounts and other values are not sent anywhere and not saved: once you close the page, they exist nowhere."
+          "text": "Every calculation runs in your browser. Amounts and other values are not sent anywhere and not saved: once you close the page, they exist nowhere. When you switch language, your browser carries the values to the new page and at once deletes them from its temporary storage."
         },
         {
           "heading": "Cookies, ads and analytics",
